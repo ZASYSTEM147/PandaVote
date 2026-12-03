@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PandaVote</title>
+<meta name="theme-color" content="#0d9488">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="application-name" content="PandaVote">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PandaVote">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#f1f8f8;--card:#fff;--text:#1d1f2c;--muted:#6b7085;--line:#d9ebea;--accent:#0d9488;--accent2:#0891b2;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--soft:#e3f7f5;--r:18px;--shadow:0 1px 2px rgba(20,20,50,.05),0 6px 20px rgba(20,20,50,.06)}
+[data-theme=dark]{--bg:#0c1414;--card:#142020;--text:#e8eaf2;--muted:#9aa0b4;--line:#244040;--soft:#15302f;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+a{color:var(--accent)}
+button{touch-action:manipulation}
+/* header */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand img{width:34px;height:34px}
+.hero-home{display:flex;align-items:center;gap:14px}
+.hero-home img{width:84px;height:84px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.18));position:relative;z-index:1}
+.installcard{position:relative;padding-right:58px}
+.installcard .ic-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.installcard img{width:58px;height:58px;flex:none}
+.installcard .ic-x{position:absolute;top:10px;right:10px}
+.spacer{flex:1}
+.back{width:40px;height:40px;padding:0;justify-content:center;font-size:20px;border-radius:12px}
+.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;padding:6px 11px;border-radius:99px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 130px}
+main>*{animation:fadeUp .28s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h1{font-size:23px;margin:0 0 6px;line-height:1.2}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:14px;white-space:nowrap;transition:transform .1s,border-color .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}
+.btn.dangerfill{background:var(--bad);color:#fff;border:0}
+.btn.danger{color:var(--bad)}.btn.ok{color:var(--ok)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.big{padding:14px 22px;font-size:16px;border-radius:14px}
+.btn.icon{padding:8px 11px}
+.btn.wide{width:100%;justify-content:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.scrollx{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.scrollx::-webkit-scrollbar{display:none}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.grid .card{margin:0;display:flex;flex-direction:column}
+.pollcard{cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.pollcard:active{transform:scale(.98)}
+.pollcard .stripe{position:absolute;left:0;top:0;bottom:0;width:5px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-size:22px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.split{display:grid;gap:16px;grid-template-columns:2fr 1fr}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.badge.open{background:#dcfce7;color:#166534}.badge.upcoming{background:#fef3c7;color:#92400e}.badge.closed{background:#fee2e2;color:#991b1b}
+[data-theme=dark] .badge.open{background:#14532d;color:#bbf7d0}[data-theme=dark] .badge.upcoming{background:#78350f;color:#fde68a}[data-theme=dark] .badge.closed{background:#7f1d1d;color:#fecaca}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.two{display:grid;gap:0 14px;grid-template-columns:1fr 1fr}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.meter{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-bottom:2px}
+.meter i{display:block;height:100%;border-radius:9px}
+/* candidate cards */
+.cands{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media(max-width:420px){.cands{grid-template-columns:1fr 1fr;gap:10px}}
+.cand{position:relative;border:2px solid var(--line);border-radius:18px;padding:16px 10px 12px;background:var(--card);cursor:pointer;text-align:center;transition:border-color .15s,background .15s,transform .15s;user-select:none;-webkit-user-select:none}
+.cand:active{transform:scale(.96)}
+.cand.sel{border-color:var(--accent);background:var(--soft);animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.05)}}
+.cand .pick{position:absolute;top:8px;right:8px;min-width:30px;height:30px;padding:0 7px;border-radius:99px;background:var(--accent);color:#fff;font-weight:800;display:none;align-items:center;justify-content:center;font-size:12px;box-shadow:0 2px 6px rgba(13,148,136,.45)}
+.cand.sel .pick{display:flex}
+.cand .nm{font-weight:700;line-height:1.25}
+.cand .ds{font-size:12px;color:var(--muted);margin-top:3px}
+.avatar{border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;object-fit:cover;flex:none}
+.avatar.sq{border-radius:22%}
+td .avatar,.row .avatar,.chip .avatar,.lb-av .avatar{margin:0}
+/* sticky bottom bar */
+.sticky{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;z-index:15;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.ringbox{position:relative;width:46px;height:46px;flex:none}
+.ringbox svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:3.5}
+.ringbox .bg{stroke:var(--line)}.ringbox .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .35s}
+.ringbox span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+/* hero + countdown */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .muted{color:rgba(255,255,255,.88)}
+.hero .badge{background:rgba(255,255,255,.2);color:#fff}
+.countdown{font-variant-numeric:tabular-nums;font-weight:700}
+.tiles{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+.tile{background:var(--soft);border-radius:14px;padding:10px 4px 8px;min-width:64px;text-align:center}
+.hero .tile{background:rgba(255,255,255,.18)}
+.tile b{display:block;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.center{text-align:center}
+.winner{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#78350f;margin-bottom:16px}
+.winner .t{font-size:20px;font-weight:800}
+.chartbox{position:relative;height:300px;margin:12px 0}
+/* results tabs + leaderboard */
+.rp .seg{margin:12px 0 4px;display:flex}
+.rp .seg button{flex:1;white-space:nowrap;font-size:13px;padding:8px 4px}
+.vcard{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.vcard:last-child{border-bottom:0}
+.vcard .vc-mid{flex:1;min-width:0}
+.lb{position:relative;margin:10px 0}
+.lb-row{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:14px;background:var(--soft);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.lb-rank{width:26px;text-align:center;font-weight:800;font-size:16px}
+.lb-mid{flex:1;min-width:0}
+.lb-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-bar{height:7px;background:var(--line);border-radius:9px;margin-top:5px;overflow:hidden}
+.lb-bar i{display:block;height:100%;width:0;border-radius:9px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.lb-val{text-align:right;min-width:46px}
+.lb-val b{display:block;font-size:19px;line-height:1.1}
+.lb-val small{color:var(--muted);font-size:11px}
+.lb-row.bump{animation:bump .8s}
+@keyframes bump{25%{box-shadow:0 0 0 3px var(--accent);transform:var(--ty) scale(1.02)}}
+details.rp-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);padding:8px 0;list-style:none}
+details.rp-det summary::-webkit-details-marker{display:none}
+/* toast, modal, sheet */
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d1f2c;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(10,10,25,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.hidden{display:none!important}
+.modal .box{background:var(--card);color:var(--text);border-radius:22px;padding:22px;max-width:480px;width:100%;max-height:88vh;overflow:auto;animation:fadeUp .25s}
+@media(max-width:600px){.modal{align-items:flex-end;padding:0}.modal .box{border-radius:22px 22px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom));animation:slideUp .28s cubic-bezier(.2,.8,.2,1)}}
+@keyframes slideUp{from{transform:translateY(100%)}}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:-8px auto 14px}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);font-weight:600;cursor:pointer;color:var(--text);text-decoration:none}
+.menu-item:last-child{border-bottom:0}
+.menu-item .ic{width:36px;height:36px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:18px}
+.menu-item .sp{flex:1}
+.switch{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;transition:.2s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch.on{background:var(--accent)}.switch.on:after{left:21px}
+.cand-row{display:grid;grid-template-columns:1.2fr 1.2fr 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:760px){.cand-row{grid-template-columns:1fr}}
+.demo{background:#fef3c7;color:#78350f;padding:7px 14px;font-size:12px;text-align:center}
+.qr{display:flex;justify-content:center;padding:12px;background:#fff;border-radius:14px;margin:12px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:99px;padding:3px 10px 3px 3px;font-size:13px;margin:3px}
+.loading{padding:40px;text-align:center;color:var(--muted)}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--line);transition:.3s}.steps i.on{background:var(--accent)}
+.bigicon{font-size:56px;line-height:1;margin-bottom:6px}
+.done-anim{animation:popIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popIn{from{transform:scale(.3);opacity:0}}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+:fullscreen{background:var(--bg);padding:30px;overflow:auto}
+:fullscreen .chartbox{height:65vh!important}
+.report{max-width:900px;margin:0 auto}
+.report .head{border-bottom:3px solid var(--accent);padding-bottom:12px;margin-bottom:16px}
+.report .kv{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;font-size:14px}
+@media(max-width:520px){.report .kv{grid-template-columns:1fr}.report .kv div:nth-child(even){margin-bottom:6px}}
+.report .kv div:nth-child(odd){color:var(--muted)}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;font-size:13px}
+.sign div{border-top:1px solid var(--text);padding-top:6px}
+.provisional{background:#fee2e2;color:#991b1b;padding:9px 12px;border-radius:12px;font-weight:700;font-size:13px;margin-bottom:12px}
+@media print{
+ .no-print,.bar,#banner{display:none!important}
+ body{background:#fff;color:#000}
+ :root,[data-theme=dark]{--bg:#fff;--card:#fff;--text:#000;--muted:#555;--line:#ccc;--soft:#eee}
+ main{padding:0;max-width:none}
+ main>*{animation:none}
+ .card{box-shadow:none;break-inside:avoid}
+ .chartbox{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<header class="bar">
+  <button class="btn back hidden" id="backBtn" aria-label="Back">←</button>
+  <a class="brand" href="#/"><img src="logo.png" alt="" onerror="this.remove()"><span id="appname">PandaVote</span></a>
+  <span class="spacer"></span>
+  <div class="seg" id="langSeg"><button data-lang="en">EN</button><button data-lang="ms">BM</button></div>
+  <button class="btn icon" id="menuBtn" aria-label="Menu">☰</button>
+</header>
+<main id="app"><div class="loading">Loading…</div></main>
+<div id="toast"></div>
+<div id="modal" class="modal hidden"></div>
+
+<script type="module">
+/* =========================================================
+   SETTINGS — fill in FIREBASE_CONFIG to go live.
+   Leave apiKey empty to run in DEMO mode (this browser only).
+   ========================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const ADMIN_EMAILS = ["za147037@gmail.com", "zulfa37z@gmail.com"];
+
+/* ---------------- language ---------------- */
+const DICT = {
+en: {
+  appName:'PandaVote', loading:'Loading…', checking:'Checking sign-in…', home:'Home', admin:'Admin', menu:'Menu', back:'Back',
+  homeSub:'Choose a voting below to take part.', noVoting:'No voting available right now.',
+  st_open:'Open', st_upcoming:'Not open yet', st_closed:'Closed', st_draft:'Draft',
+  people:'People', items:'Items', pickN:'pick {n}',
+  opensIn:'Opens in', closesIn:'Closes in', openManual:'Open now (opened manually)', closedByAdmin:'Closed by admin', closedOn:'Closed on {d}', draftHidden:'Draft — hidden from voters',
+  voteNow:'Vote now', viewResult:'View result', view:'View',
+  pickExact:'exactly {n}', pickRange:'{m} to {n}', pickUpTo:'up to {n}',
+  ruleRanked:'Choose {pick} in order of preference. 1st choice = {n} pts{rest}.', rest2:', 2nd = {n} pts', restMore:', and so on',
+  ruleEqual:'Choose {pick}. Each choice counts as 1 vote.',
+  u0:'Days', u1:'Hours', u2:'Mins', u3:'Secs', dd:'d', hh:'h', mm:'m', ss:'s',
+  candidate:'Candidate', item:'Item', thVotes:'Votes', thPoints:'Points', thFirst:'1st choice', thPct:'% of voters',
+  votersPicks:'{n} voters · {s} picks', pts:'pts', votesW:'votes', pointsW:'points',
+  tabRace:'Leaderboard', tabGraph:'Graph', tabPie:'Share', fullTable:'Show full table ▾',
+  graphFail:'Graph could not load (check internet).',
+  adminSignIn:'Admin sign in', notAdmin:'Signed in as <b>{e}</b>, but this account is not an admin.', signOut:'Sign out',
+  onlyAdmins:'Only approved admin accounts can create and manage votings.', demoAdmin:'Enter as demo admin', google:'Sign in with Google', signFail:'Sign-in failed',
+  notPublished:'This voting is not published yet.', opensInBig:'Voting opens in', autoOpen:'{d} — this page will open automatically.',
+  thanks:'Thank you{n}!', recorded:'Your vote has been recorded.', closedTitle:'Voting has closed', closedByOrg:'Closed by the organiser.', closedOnD:'Closed on {d}.',
+  step1:'Step 1 · Your name', fullName:'Full name', namePh:'Enter your full name', optional:'(optional)',
+  nameNote:'Your name is saved with your vote so the organiser can verify it. Each name can vote once.',
+  next:'Next', enterName:'Please enter your name', fillX:'Please fill in {x}', alreadyVoted:'This name has already voted',
+  step2:'Step 2 · Choose', votingAs:'Voting as', maxChoices:'Maximum {n} choices. Tap a selected one to remove it.',
+  selectedOf:'Your picks', atLeast:'Choose at least {n}', canMore:'Choose more, or submit now', ready:'Ready to submit',
+  submit:'Submit vote', confirmTitle:'Confirm your vote', name:'Name', cantChange:'You cannot change your vote after submitting.',
+  sending:'Sending…', submitted:'Vote submitted 🎉', dupVoted:'"{n}" has already voted. Contact the organiser if this is a mistake.',
+  notOpen:'Voting is not open.', submitFail:'Could not submit', resultsAfterClose:'Results will be shown here after voting closes.',
+  resultsByOrg:'Results will be announced by the organiser.', finalResults:'🏆 Final results', liveResults:'📊 Live results', notFound:'Voting not found', cancel:'Cancel', ok:'OK',
+  votings:'Votings', newVoting:'New voting', resetDemo:'Reset demo', resetQ:'Reset demo data?', resetBody:'All demo votings and votes in this browser will be replaced with sample data.', reset:'Reset',
+  ranked:'Ranked', equal:'Equal', max:'max', choicesW:'choices', live:'Live', edit:'Edit', report:'Report', duplicate:'Duplicate', del:'Delete',
+  noVotings:'No votings yet.', createFirst:'Create your first voting', copySuffix:' (copy)', dupDone:'Duplicated as draft',
+  delQ:'Delete voting?', delBody:'<b>{t}</b> and all its votes will be permanently deleted.', deleted:'Deleted',
+  editVoting:'Edit voting', s1:'1 · Details', title:'Title', titlePh:'e.g. Best Class Decoration 2026', description:'Description', descPh:'Instructions shown to voters',
+  votingFor:'Voting for', optItems:'🏷️ Items — projects, designs, classes, food…', optPeople:'👤 People — candidates, nominees, staff…',
+  s2:'2 · Voting style', style:'Style', optEqual:'Equal — each pick = 1 vote', optRanked:'Ranked — 1st pick gets the most points',
+  showRes:'Show results to voters', optAfterVote:'Live, after they have voted', optAfterClose:'Only after voting closes', optNever:'Never (admin only)',
+  maxPicks:'Maximum picks per voter', minPicks:'Minimum picks per voter',
+  s3:'3 · Schedule', opens:'Opens', closes:'Closes', quickLen:'Quick length:', l30m:'30 min', l1h:'1 hour', l1d:'1 day', l3d:'3 days', l1w:'1 week',
+  status:'Status', optAuto:'⏱ Scheduled — opens & closes automatically', optOpen:'🟢 Open now — ignore schedule', optClosed:'🔴 Closed', optDraft:'📝 Draft — hidden from voters',
+  s4:'4 · Voter details', voterNote:'Voters must enter their <b>name</b> before voting. The same name can only vote once.',
+  extraField:'Extra field (optional)', extraPh:'e.g. Class, Staff ID, Department', extraReq:'Extra field is required', oneDevice:'Allow only one vote per phone/device',
+  candidates:'Candidates', bulkAdd:'Bulk add', add:'Add', voteWarn:'⚠️ This voting already has <b>{n}</b> vote(s). Removing a choice will discard the votes given to it.',
+  save:'Save', bulkHelp:'One per line. Optional description after a dash, e.g. <i>Ali Ahmad - Class 9A</i>',
+  candName:'Candidate name', itemName:'Item name', shortDesc:'Short description (optional)', photo:'Photo', noChoices:'No choices yet — tap ＋ Add.', imgFail:'Could not read image',
+  errTitle:'Please enter a title', errTime:'Please set open and close time', errOrder:'Close time must be after open time', errTwo:'Add at least 2 choices',
+  errMax:'Max picks ({m}) is more than the number of choices ({n})', errDup:'Two choices have the same name', errBig:'Too many/large photos — remove some photos',
+  saving:'Saving…', saved:'Saved ✓', saveFail:'Save failed',
+  openNow:'▶ Open now', closeNow:'■ Close now', followSched:'⏱ Follow schedule', finalReport:'📄 Final report',
+  closeQ:'Close voting now?', closeBody:'Voters will no longer be able to vote.', closeBtn:'Close voting', schedEnded:'Schedule has already ended — edit the close time first',
+  tOpened:'Voting opened', tClosed:'Voting closed', tSched:'Following schedule',
+  statVoters:'Voters', statPicks:'Picks made', winner:'Winner', leading:'Leading', tieN:'Tie ({n})',
+  voterLink:'📲 Voter link', shareHelp:'Share this link or let voters scan the QR code.', copy:'📋 Copy', open:'Open ↗', share:'📤 Share', qr:'⬇ QR', linkCopied:'Link copied', qrFail:'QR could not load',
+  votersN:'👥 Voters ({n})', searchName:'Search name…', time:'Time', choicesTh:'Choices', noVotes:'No votes yet',
+  removeQ:'Remove this vote?', removeBody:'The vote by <b>{n}</b> will be deleted. They will be able to vote again.', remove:'Remove', removedT:'Vote removed', removedChoice:'(removed)',
+  newVote:'New vote from {n}',
+  repFinal:'FINAL VOTING REPORT', repProv:'PROVISIONAL VOTING REPORT', provWarn:'⚠️ Voting is still {s}. These results are not final. Close the voting to get the final report.',
+  includeVoters:'Voter list', csv:'⬇ CSV', print:'🖨 Print / PDF',
+  peopleCands:'People / candidates', rankedDesc:'Ranked — 1st choice {n} pts, down to 1 pt', equalDesc:'Equal — 1 vote per choice', picksPer:'{p} pick(s) per voter',
+  kvPeriod:'Scheduled period', kvFirstLast:'First / last vote', kvVoters:'Total voters', kvPicks:'Total picks', avg:'(avg {a} per voter)', kvGen:'Report generated', closedByAdminP:' (closed by admin)',
+  result:'Result', noVotesRecv:'No votes were received.', winnerWith:'Winner with {v} votes{p} ({pct}% of voters)', tieFirst:'🤝 Tie for 1st place', each:'each',
+  activity:'Voting activity', voterList:'Voter list ({n})', no:'No', prepared:'Prepared by', verified:'Verified by', date:'Date',
+  csvVoting:'Voting', csvPeriod:'Period', csvGenerated:'Generated', csvOrder:'Choices (in order)', csvVoter:'Voter name', csvExtra:'Extra', csvRank:'Rank',
+  install:'Install app', installCardT:'Install the PandaVote app', installCardS:'Open votings faster, straight from your home screen.', installBtn:'Install', andInstall:'In Chrome: tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.', tagline:'Vote · Live results · Final report', installed:'App installed', iosInstall:'On iPhone: tap the <b>Share</b> button ⬆ in Safari, then <b>Add to Home Screen</b>.', installTitle:'Install on your phone',
+  darkMode:'Dark mode', language:'Language', demoBanner:'🧪 Demo mode — data is saved only in this browser. Add your Firebase config to use it with real voters.',
+  fbFail:'Could not connect to Firebase — running in demo mode', present:'Full screen'
+},
+ms: {
+  appName:'PandaVote', loading:'Memuatkan…', checking:'Menyemak log masuk…', home:'Utama', admin:'Admin', menu:'Menu', back:'Kembali',
+  homeSub:'Pilih undian di bawah untuk mengambil bahagian.', noVoting:'Tiada undian buat masa ini.',
+  st_open:'Dibuka', st_upcoming:'Belum dibuka', st_closed:'Ditutup', st_draft:'Draf',
+  people:'Individu', items:'Item', pickN:'pilih {n}',
+  opensIn:'Dibuka dalam', closesIn:'Ditutup dalam', openManual:'Dibuka sekarang (secara manual)', closedByAdmin:'Ditutup oleh admin', closedOn:'Ditutup pada {d}', draftHidden:'Draf — tidak dipaparkan kepada pengundi',
+  voteNow:'Undi sekarang', viewResult:'Lihat keputusan', view:'Lihat',
+  pickExact:'tepat {n}', pickRange:'{m} hingga {n}', pickUpTo:'sehingga {n}',
+  ruleRanked:'Pilih {pick} mengikut keutamaan. Pilihan pertama = {n} mata{rest}.', rest2:', kedua = {n} mata', restMore:', dan seterusnya',
+  ruleEqual:'Pilih {pick}. Setiap pilihan dikira 1 undi.',
+  u0:'Hari', u1:'Jam', u2:'Minit', u3:'Saat', dd:'h', hh:'j', mm:'m', ss:'s',
+  candidate:'Calon', item:'Item', thVotes:'Undi', thPoints:'Mata', thFirst:'Pilihan pertama', thPct:'% pengundi',
+  votersPicks:'{n} pengundi · {s} pilihan', pts:'mata', votesW:'undi', pointsW:'mata',
+  tabRace:'Kedudukan', tabGraph:'Graf', tabPie:'Peratus', fullTable:'Lihat jadual penuh ▾',
+  graphFail:'Graf tidak dapat dimuat (semak internet).',
+  adminSignIn:'Log masuk admin', notAdmin:'Log masuk sebagai <b>{e}</b>, tetapi akaun ini bukan admin.', signOut:'Log keluar',
+  onlyAdmins:'Hanya akaun admin yang diluluskan boleh membuat dan mengurus undian.', demoAdmin:'Masuk sebagai admin demo', google:'Log masuk dengan Google', signFail:'Log masuk gagal',
+  notPublished:'Undian ini belum diterbitkan.', opensInBig:'Undian dibuka dalam', autoOpen:'{d} — halaman ini akan dibuka secara automatik.',
+  thanks:'Terima kasih{n}!', recorded:'Undian anda telah direkodkan.', closedTitle:'Undian telah ditutup', closedByOrg:'Ditutup oleh penganjur.', closedOnD:'Ditutup pada {d}.',
+  step1:'Langkah 1 · Nama anda', fullName:'Nama penuh', namePh:'Masukkan nama penuh anda', optional:'(pilihan)',
+  nameNote:'Nama anda disimpan bersama undian supaya penganjur boleh mengesahkannya. Setiap nama hanya boleh mengundi sekali.',
+  next:'Seterusnya', enterName:'Sila masukkan nama anda', fillX:'Sila isi {x}', alreadyVoted:'Nama ini sudah mengundi',
+  step2:'Langkah 2 · Pilih', votingAs:'Mengundi sebagai', maxChoices:'Maksimum {n} pilihan. Ketik pilihan yang dipilih untuk membuangnya.',
+  selectedOf:'Pilihan anda', atLeast:'Pilih sekurang-kurangnya {n}', canMore:'Pilih lagi, atau hantar sekarang', ready:'Sedia untuk dihantar',
+  submit:'Hantar undian', confirmTitle:'Sahkan undian anda', name:'Nama', cantChange:'Undian tidak boleh diubah selepas dihantar.',
+  sending:'Menghantar…', submitted:'Undian dihantar 🎉', dupVoted:'"{n}" sudah mengundi. Hubungi penganjur jika ini satu kesilapan.',
+  notOpen:'Undian tidak dibuka.', submitFail:'Gagal menghantar', resultsAfterClose:'Keputusan akan dipaparkan di sini selepas undian ditutup.',
+  resultsByOrg:'Keputusan akan diumumkan oleh penganjur.', finalResults:'🏆 Keputusan akhir', liveResults:'📊 Keputusan langsung', notFound:'Undian tidak dijumpai', cancel:'Batal', ok:'OK',
+  votings:'Senarai undian', newVoting:'Undian baharu', resetDemo:'Set semula demo', resetQ:'Set semula data demo?', resetBody:'Semua undian demo dalam pelayar ini akan diganti dengan data contoh.', reset:'Set semula',
+  ranked:'Berperingkat', equal:'Sama rata', max:'maks', choicesW:'pilihan', live:'Langsung', edit:'Sunting', report:'Laporan', duplicate:'Salin', del:'Padam',
+  noVotings:'Belum ada undian.', createFirst:'Buat undian pertama anda', copySuffix:' (salinan)', dupDone:'Disalin sebagai draf',
+  delQ:'Padam undian?', delBody:'<b>{t}</b> dan semua undinya akan dipadam secara kekal.', deleted:'Dipadam',
+  editVoting:'Sunting undian', s1:'1 · Butiran', title:'Tajuk', titlePh:'cth. Hiasan Kelas Terbaik 2026', description:'Keterangan', descPh:'Arahan yang dipaparkan kepada pengundi',
+  votingFor:'Undian untuk', optItems:'🏷️ Item — projek, reka bentuk, kelas, makanan…', optPeople:'👤 Individu — calon, pencalonan, kakitangan…',
+  s2:'2 · Gaya undian', style:'Gaya', optEqual:'Sama rata — setiap pilihan = 1 undi', optRanked:'Berperingkat — pilihan pertama dapat mata tertinggi',
+  showRes:'Papar keputusan kepada pengundi', optAfterVote:'Secara langsung, selepas mengundi', optAfterClose:'Hanya selepas undian ditutup', optNever:'Tidak (admin sahaja)',
+  maxPicks:'Pilihan maksimum setiap pengundi', minPicks:'Pilihan minimum setiap pengundi',
+  s3:'3 · Jadual', opens:'Dibuka', closes:'Ditutup', quickLen:'Tempoh pantas:', l30m:'30 minit', l1h:'1 jam', l1d:'1 hari', l3d:'3 hari', l1w:'1 minggu',
+  status:'Status', optAuto:'⏱ Berjadual — dibuka & ditutup secara automatik', optOpen:'🟢 Buka sekarang — abaikan jadual', optClosed:'🔴 Ditutup', optDraft:'📝 Draf — disembunyikan daripada pengundi',
+  s4:'4 · Butiran pengundi', voterNote:'Pengundi mesti memasukkan <b>nama</b> sebelum mengundi. Nama yang sama hanya boleh mengundi sekali.',
+  extraField:'Medan tambahan (pilihan)', extraPh:'cth. Kelas, ID Kakitangan, Jabatan', extraReq:'Medan tambahan wajib diisi', oneDevice:'Hanya satu undian bagi setiap telefon/peranti',
+  candidates:'Calon', bulkAdd:'Tambah pukal', add:'Tambah', voteWarn:'⚠️ Undian ini sudah ada <b>{n}</b> undi. Membuang pilihan akan membatalkan undi untuknya.',
+  save:'Simpan', bulkHelp:'Satu bagi setiap baris. Keterangan selepas sengkang, cth. <i>Ali Ahmad - Kelas 9A</i>',
+  candName:'Nama calon', itemName:'Nama item', shortDesc:'Keterangan ringkas (pilihan)', photo:'Foto', noChoices:'Belum ada pilihan — ketik ＋ Tambah.', imgFail:'Gagal membaca gambar',
+  errTitle:'Sila masukkan tajuk', errTime:'Sila tetapkan masa buka dan tutup', errOrder:'Masa tutup mesti selepas masa buka', errTwo:'Tambah sekurang-kurangnya 2 pilihan',
+  errMax:'Pilihan maksimum ({m}) melebihi bilangan pilihan ({n})', errDup:'Dua pilihan mempunyai nama yang sama', errBig:'Terlalu banyak/besar foto — buang sebahagian',
+  saving:'Menyimpan…', saved:'Disimpan ✓', saveFail:'Gagal menyimpan',
+  openNow:'▶ Buka sekarang', closeNow:'■ Tutup sekarang', followSched:'⏱ Ikut jadual', finalReport:'📄 Laporan akhir',
+  closeQ:'Tutup undian sekarang?', closeBody:'Pengundi tidak lagi boleh mengundi.', closeBtn:'Tutup undian', schedEnded:'Jadual telah tamat — sunting masa tutup dahulu',
+  tOpened:'Undian dibuka', tClosed:'Undian ditutup', tSched:'Mengikut jadual',
+  statVoters:'Pengundi', statPicks:'Jumlah pilihan', winner:'Pemenang', leading:'Mendahului', tieN:'Seri ({n})',
+  voterLink:'📲 Pautan pengundi', shareHelp:'Kongsi pautan ini atau biar pengundi imbas kod QR.', copy:'📋 Salin', open:'Buka ↗', share:'📤 Kongsi', qr:'⬇ QR', linkCopied:'Pautan disalin', qrFail:'QR tidak dapat dimuat',
+  votersN:'👥 Pengundi ({n})', searchName:'Cari nama…', time:'Masa', choicesTh:'Pilihan', noVotes:'Belum ada undi',
+  removeQ:'Buang undi ini?', removeBody:'Undi oleh <b>{n}</b> akan dipadam. Mereka boleh mengundi semula.', remove:'Buang', removedT:'Undi dibuang', removedChoice:'(dibuang)',
+  newVote:'Undi baharu daripada {n}',
+  repFinal:'LAPORAN AKHIR UNDIAN', repProv:'LAPORAN SEMENTARA UNDIAN', provWarn:'⚠️ Undian masih {s}. Keputusan ini belum muktamad. Tutup undian untuk mendapatkan laporan akhir.',
+  includeVoters:'Senarai pengundi', csv:'⬇ CSV', print:'🖨 Cetak / PDF',
+  peopleCands:'Individu / calon', rankedDesc:'Berperingkat — pilihan pertama {n} mata, hingga 1 mata', equalDesc:'Sama rata — 1 undi setiap pilihan', picksPer:'{p} pilihan setiap pengundi',
+  kvPeriod:'Tempoh berjadual', kvFirstLast:'Undi pertama / terakhir', kvVoters:'Jumlah pengundi', kvPicks:'Jumlah pilihan', avg:'(purata {a} setiap pengundi)', kvGen:'Laporan dijana', closedByAdminP:' (ditutup oleh admin)',
+  result:'Keputusan', noVotesRecv:'Tiada undi diterima.', winnerWith:'Pemenang dengan {v} undi{p} ({pct}% pengundi)', tieFirst:'🤝 Seri untuk tempat pertama', each:'setiap satu',
+  activity:'Aktiviti undian', voterList:'Senarai pengundi ({n})', no:'Bil', prepared:'Disediakan oleh', verified:'Disahkan oleh', date:'Tarikh',
+  csvVoting:'Undian', csvPeriod:'Tempoh', csvGenerated:'Dijana', csvOrder:'Pilihan (mengikut susunan)', csvVoter:'Nama pengundi', csvExtra:'Tambahan', csvRank:'Kedudukan',
+  install:'Pasang aplikasi', installCardT:'Pasang aplikasi PandaVote', installCardS:'Buka undian dengan lebih pantas terus dari skrin utama.', installBtn:'Pasang', andInstall:'Dalam Chrome: ketik menu <b>⋮</b>, kemudian <b>Install app</b> atau <b>Add to Home screen</b>.', tagline:'Undi · Keputusan langsung · Laporan akhir', installed:'Aplikasi dipasang', iosInstall:'Di iPhone: ketik butang <b>Share</b> ⬆ dalam Safari, kemudian <b>Add to Home Screen</b>.', installTitle:'Pasang di telefon anda',
+  darkMode:'Mod gelap', language:'Bahasa', demoBanner:'🧪 Mod demo — data hanya disimpan dalam pelayar ini. Masukkan konfigurasi Firebase untuk pengundi sebenar.',
+  fbFail:'Gagal menyambung ke Firebase — mod demo digunakan', present:'Skrin penuh'
+}};
+let lang = localStorage.getItem('vs_lang') || ((navigator.language || '').toLowerCase().startsWith('ms') ? 'ms' : 'en');
+function T(k, v = {}){ const s = DICT[lang]?.[k] ?? DICT.en[k] ?? k; return s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); }
+const locale = () => lang === 'ms' ? 'ms-MY' : 'en-GB';
+const ord = i => lang === 'ms' ? 'Ke-' + (i + 1) : (['1st','2nd','3rd'][i] || (i + 1) + 'th');
+
+/* ---------------- helpers ---------------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
+const clone = o => JSON.parse(JSON.stringify(o));
+const COLORS = ['#0d9488','#f59e0b','#6366f1','#ef4444','#06b6d4','#a855f7','#ec4899','#84cc16','#f97316','#3b82f6','#10b981','#eab308'];
+const colorFor = i => COLORS[i % COLORS.length];
+const initials = n => { const w = (n || '?').trim().split(/\s+/).filter(Boolean); if (!w.length) return '?'; const a = w[0][0].toUpperCase(); if (w.length === 1) return w[0].slice(0, 2).toUpperCase(); return /^\d+$/.test(w[1]) ? a + w[1].slice(0, 2) : a + w[1][0].toUpperCase(); };
+const fmtDT = ms => ms ? new Date(ms).toLocaleString(locale(), {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+function fmtDur(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;const [D,H,M,S]=[T('dd'),T('hh'),T('mm'),T('ss')];return d?`${d}${D} ${h}${H} ${m}${M}`:h?`${h}${H} ${m}${M} ${x}${S}`:`${m}${M} ${x}${S}`}
+function toLocalInput(ms){const d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+const roundMin = ms => Math.ceil(ms / 300000) * 300000;
+const buzz = (p = 8) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+const deviceId = (() => { let d = localStorage.getItem('vs_device'); if (!d) { d = uid() + uid(); localStorage.setItem('vs_device', d); } return d; })();
+const voteDocId = (name, extra) => ('v_' + (name + '|' + (extra || '')).toLowerCase().trim().replace(/\s+/g, ' ').replace(/[\/]/g, '_')).slice(0, 140);
+const isPhone = () => innerWidth < 720;
+
+function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function modal(html,onOpen){const m=$('#modal');m.innerHTML=`<div class="box"><div class="grab"></div>${html}</div>`;m.classList.remove('hidden');m.onclick=e=>{if(e.target===m)closeModal()};onOpen&&onOpen(m);return m}
+function closeModal(){const m=$('#modal');m.classList.add('hidden');m.innerHTML='';m.onclick=null}
+function confirmBox(title,body,okText,danger=false){return new Promise(res=>{modal(`<h2>${title}</h2><div>${body}</div><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn" data-x>${T('cancel')}</button><button class="btn ${danger?'dangerfill':'primary'}" data-ok>${okText||T('ok')}</button></div>`,m=>{m.onclick=e=>{if(e.target===m){closeModal();res(false)}};m.querySelector('[data-x]').onclick=()=>{closeModal();res(false)};m.querySelector('[data-ok]').onclick=()=>{closeModal();res(true)}})})}
+function confetti(){
+  const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+  const dpr = devicePixelRatio || 1, ctx = c.getContext('2d'), W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+  const P = Array.from({length: 150}, () => ({x: W / 2, y: H * .35, vx: (Math.random() - .5) * 18 * dpr, vy: (Math.random() * -15 - 4) * dpr, s: (5 + Math.random() * 7) * dpr, c: COLORS[Math.floor(Math.random() * COLORS.length)], r: Math.random() * 6, vr: (Math.random() - .5) * .3}));
+  let f = 0;
+  (function loop(){ ctx.clearRect(0, 0, W, H); P.forEach(p => { p.vy += .4 * dpr; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); }); if (++f < 170) requestAnimationFrame(loop); else c.remove(); })();
+}
+
+/* ---------------- poll state ---------------- */
+function pollState(p, now = Date.now()){
+  if (!p || p.status === 'draft') return 'draft';
+  if (p.status === 'closed') return 'closed';
+  if (p.status === 'open') return 'open';
+  if (now < p.openAt) return 'upcoming';
+  if (now > p.closeAt) return 'closed';
+  return 'open';
+}
+const stLabel = st => T('st_' + st);
+const badge = st => `<span class="badge ${st}">${st==='open'?'<span class="dot"></span>':''}${stLabel(st)}</span>`;
+function timeInfo(p){
+  const st = pollState(p);
+  if (st === 'upcoming') return `${T('opensIn')} <span class="countdown" data-until="${p.openAt}"></span>`;
+  if (st === 'open') return p.status === 'open' ? T('openManual') : `${T('closesIn')} <span class="countdown" data-until="${p.closeAt}"></span>`;
+  if (st === 'closed') return p.status === 'closed' ? T('closedByAdmin') : T('closedOn', {d: fmtDT(p.closeAt)});
+  return T('draftHidden');
+}
+function ruleText(p){
+  const n = p.maxVotes, m = p.minVotes || 1;
+  const pick = m === n ? T('pickExact', {n}) : (m > 1 ? T('pickRange', {m, n}) : T('pickUpTo', {n}));
+  if (p.style === 'ranked') return T('ruleRanked', {pick, n, rest: (n > 1 ? T('rest2', {n: n - 1}) : '') + (n > 2 ? T('restMore') : '')});
+  return T('ruleEqual', {pick});
+}
+const tiles = until => `<div class="tiles" data-tiles="${until}"></div>`;
+
+/* ---------------- tally ---------------- */
+function tally(poll, votes){
+  const ranked = poll.style === 'ranked';
+  const rows = (poll.candidates || []).map((c, idx) => ({...c, idx, votes:0, points:0, first:0}));
+  const map = new Map(rows.map(r => [r.id, r]));
+  let selections = 0;
+  votes.forEach(v => (v.choices || []).forEach((cid, i) => {
+    const r = map.get(cid); if (!r) return;
+    r.votes++; selections++;
+    r.points += ranked ? Math.max(1, (poll.maxVotes || 1) - i) : 1;
+    if (i === 0) r.first++;
+  }));
+  const fb = (a, b) => ranked ? b.first - a.first : 0;
+  rows.sort((a, b) => b.points - a.points || b.votes - a.votes || fb(a, b) || a.idx - b.idx);
+  let prev = null;
+  rows.forEach((r, i) => { r.rank = (prev && prev.points === r.points && prev.votes === r.votes && fb(prev, r) === 0) ? prev.rank : i + 1; prev = r; });
+  const voters = votes.length;
+  rows.forEach(r => r.pct = voters ? Math.round(r.votes / voters * 1000) / 10 : 0);
+  return {rows, voters, selections, ranked, winners: voters ? rows.filter(r => r.rank === 1 && r.votes > 0) : []};
+}
+function avatar(c, poll, size = 64){
+  const sq = poll.type === 'item' ? 'sq' : '';
+  const st = `width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px`;
+  if (c.photo) return `<img class="avatar ${sq}" src="${esc(c.photo)}" alt="" style="${st};background:${colorFor(c.idx ?? 0)}">`;
+  return `<div class="avatar ${sq}" style="${st};background:${colorFor(c.idx ?? 0)}">${esc(initials(c.name))}</div>`;
+}
+const medal = (r, t) => !t.voters || !r.votes ? r.rank : r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank;
+function rankTable(poll, t, {firstCol = false} = {}){
+  return `<div class="tablewrap"><table><thead><tr><th>#</th><th>${poll.type==='people'?T('candidate'):T('item')}</th><th>${T('thVotes')}</th>${t.ranked?`<th>${T('thPoints')}</th>`:''}${firstCol&&t.ranked?`<th>${T('thFirst')}</th>`:''}<th style="min-width:120px">${T('thPct')}</th></tr></thead><tbody>
+  ${t.rows.map(r => `<tr><td><b>${medal(r, t)}</b></td><td><div class="row" style="gap:8px;flex-wrap:nowrap">${avatar(r, poll, 30)}<span>${esc(r.name)}</span></div></td><td>${r.votes}</td>${t.ranked?`<td><b>${r.points}</b></td>`:''}${firstCol&&t.ranked?`<td>${r.first}</td>`:''}<td><div class="meter"><i style="width:${r.pct}%;background:${colorFor(r.idx)}"></i></div><span class="small muted">${r.pct}%</span></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------------- charts ---------------- */
+let charts = [];
+function chartColors(){const cs=getComputedStyle(document.body);return {text:cs.getPropertyValue('--text').trim(),muted:cs.getPropertyValue('--muted').trim(),line:cs.getPropertyValue('--line').trim(),card:cs.getPropertyValue('--card').trim()}}
+function noChart(canvas){ canvas.parentElement.innerHTML = `<div class="muted small center" style="padding:30px">${T('graphFail')}</div>`; return null; }
+function makeBar(canvas, poll, t, animation = true){
+  if (!window.Chart) return noChart(canvas);
+  const c = chartColors();
+  const ch = new Chart(canvas, {type: 'bar', data: {labels: [], datasets: [{data: [], backgroundColor: [], borderRadius: 8, maxBarThickness: 40}]},
+    options: {indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: animation ? {duration: 600} : false,
+      plugins: {legend: {display: false}, tooltip: {callbacks: {label: ctx => ` ${ctx.raw} ${t.ranked ? T('pointsW') : T('votesW')}`}}},
+      scales: {x: {beginAtZero: true, ticks: {precision: 0, color: c.muted}, grid: {color: c.line}}, y: {ticks: {color: c.text, font: {weight: 600}}, grid: {display: false}}}}});
+  charts.push(ch); setBar(ch, poll, t); return ch;
+}
+function setBar(ch, poll, t){
+  if (!ch) return;
+  ch.data.labels = t.rows.map(r => r.name.length > 24 ? r.name.slice(0, 22) + '…' : r.name);
+  ch.data.datasets[0].data = t.rows.map(r => t.ranked ? r.points : r.votes);
+  ch.data.datasets[0].backgroundColor = t.rows.map(r => colorFor(r.idx));
+  ch.canvas.parentElement.style.height = Math.max(200, t.rows.length * 44 + 40) + 'px';
+  ch.update();
+}
+function makePie(canvas, poll, t){
+  if (!window.Chart) return noChart(canvas);
+  const c = chartColors();
+  const ch = new Chart(canvas, {type: 'doughnut', data: {labels: [], datasets: [{data: [], backgroundColor: [], borderColor: c.card, borderWidth: 3}]},
+    options: {responsive: true, maintainAspectRatio: false, cutout: '58%', plugins: {legend: {position: 'bottom', labels: {color: c.text, boxWidth: 12, padding: 12}},
+      tooltip: {callbacks: {label: ctx => { const tot = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1; return ` ${ctx.raw} (${Math.round(ctx.raw / tot * 100)}%)`; }}}}}});
+  charts.push(ch); setPie(ch, poll, t); return ch;
+}
+function setPie(ch, poll, t){
+  if (!ch) return;
+  ch.data.labels = t.rows.map(r => r.name);
+  ch.data.datasets[0].data = t.rows.map(r => t.ranked ? r.points : r.votes);
+  ch.data.datasets[0].backgroundColor = t.rows.map(r => colorFor(r.idx));
+  ch.update();
+}
+function Leaderboard(el){
+  const rowH = 60, nodes = new Map();
+  el.classList.add('lb');
+  return {update(poll, t){
+    const val = r => t.ranked ? r.points : r.votes;
+    const max = Math.max(1, ...t.rows.map(val));
+    el.style.height = t.rows.length * rowH + 'px';
+    const seen = new Set();
+    t.rows.forEach((r, i) => {
+      seen.add(r.id);
+      let n = nodes.get(r.id);
+      if (!n) {
+        n = document.createElement('div'); n.className = 'lb-row';
+        n.innerHTML = `<div class="lb-rank"></div><div class="lb-av"></div><div class="lb-mid"><div class="lb-name"></div><div class="lb-bar"><i></i></div></div><div class="lb-val"><b></b><small></small></div>`;
+        n.style.transform = `translateY(${i * rowH}px)`;
+        el.appendChild(n); nodes.set(r.id, n);
+      }
+      const v = val(r);
+      if (n._v !== undefined && v > n._v) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
+      n._v = v;
+      const ty = `translateY(${i * rowH}px)`;
+      n.style.transform = ty; n.style.setProperty('--ty', ty);
+      $('.lb-rank', n).textContent = medal(r, t);
+      const avk = (r.photo || '') + r.name + poll.type;
+      if (n._avk !== avk) { $('.lb-av', n).innerHTML = avatar(r, poll, 38); n._avk = avk; }
+      $('.lb-name', n).textContent = r.name;
+      const bar = $('.lb-bar i', n); bar.style.background = colorFor(r.idx);
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.style.width = (v / max * 100) + '%'));
+      $('.lb-val b', n).textContent = v;
+      $('.lb-val small', n).textContent = t.ranked ? T('pts') : r.pct + '%';
+    });
+    nodes.forEach((n, id) => { if (!seen.has(id)) { n.remove(); nodes.delete(id); } });
+  }};
+}
+function ResultsPanel(container, {animation = true} = {}){
+  let built = false, bar = null, pie = null, lb = null, last = null;
+  let tab = localStorage.getItem('vs_tab') || (isPhone() ? 'race' : 'graph');
+  const draw = () => {
+    if (!last) return; const {poll, t} = last;
+    if (tab === 'race') lb.update(poll, t);
+    if (tab === 'graph') { if (!bar) bar = makeBar($('[data-pane=graph] canvas', container), poll, t, animation); else setBar(bar, poll, t); }
+    if (tab === 'pie') { if (!pie) pie = makePie($('[data-pane=pie] canvas', container), poll, t); else setPie(pie, poll, t); }
+  };
+  const show = () => {
+    $$('.rp-tab', container).forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $$('.rp-pane', container).forEach(p => p.classList.toggle('hidden', p.dataset.pane !== tab));
+    draw();
+  };
+  return {
+    update(poll, votes, heading){
+      const t = tally(poll, votes); last = {poll, t};
+      if (!built) {
+        container.innerHTML = `<div class="card rp"><div class="row between"><h2 class="rp-h" style="margin:0"></h2><span class="small muted rp-sum"></span></div>
+          <div class="seg no-print">${[['race','🏁',T('tabRace')],['graph','📊',T('tabGraph')],['pie','🍩',T('tabPie')]].map(([k,i,l]) => `<button class="rp-tab" data-tab="${k}">${i} ${l}</button>`).join('')}</div>
+          <div class="rp-pane" data-pane="race"><div class="lbw"></div></div>
+          <div class="rp-pane" data-pane="graph"><div class="chartbox"><canvas></canvas></div></div>
+          <div class="rp-pane" data-pane="pie"><div class="chartbox" style="height:320px"><canvas></canvas></div></div>
+          <details class="rp-det" ${isPhone()?'':'open'}><summary>${T('fullTable')}</summary><div class="rp-table"></div></details></div>`;
+        built = true; lb = Leaderboard($('.lbw', container));
+        $$('.rp-tab', container).forEach(b => b.onclick = () => { tab = b.dataset.tab; localStorage.setItem('vs_tab', tab); buzz(5); show(); });
+        show();
+      } else draw();
+      $('.rp-h', container).innerHTML = heading;
+      $('.rp-sum', container).textContent = T('votersPicks', {n: t.voters, s: t.selections});
+      $('.rp-table', container).innerHTML = rankTable(poll, t);
+      return t;
+    },
+    reset(){ [bar, pie].forEach(c => { if (c) { c.destroy(); charts = charts.filter(x => x !== c); } }); bar = pie = lb = null; built = false; container.innerHTML = ''; }
+  };
+}
+
+/* ---------------- DEMO backend (localStorage) ---------------- */
+function DemoDB(){
+  const KEY = 'vs_demo_v1';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  let db = load();
+  if (!db) { db = seed(); localStorage.setItem(KEY, JSON.stringify(db)); }
+  const subs = new Set();
+  const emit = () => subs.forEach(f => f());
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Storage full'); } emit(); };
+  window.addEventListener('storage', e => { if (e.key === KEY) { db = load() || db; emit(); } });
+  const sub = fn => { subs.add(fn); fn(); return () => subs.delete(fn); };
+  let user = sessionStorage.getItem('vs_demo_admin') ? {email:'demo-admin', name:'Demo Admin', isAdmin:true} : null;
+  const authSubs = new Set();
+  return {
+    mode: 'demo',
+    onAuth(cb){ authSubs.add(cb); cb(user); return () => authSubs.delete(cb); },
+    async signIn(){ user = {email:'demo-admin', name:'Demo Admin', isAdmin:true}; sessionStorage.setItem('vs_demo_admin', '1'); authSubs.forEach(f => f(user)); },
+    async signOut(){ user = null; sessionStorage.removeItem('vs_demo_admin'); authSubs.forEach(f => f(user)); },
+    watchPolls(cb){ return sub(() => cb(Object.values(db.polls).map(clone))); },
+    watchPoll(id, cb){ return sub(() => cb(db.polls[id] ? clone(db.polls[id]) : null)); },
+    watchVotes(id, cb){ return sub(() => cb(Object.entries(db.votes[id] || {}).map(([k, v]) => ({...v, id:k})))); },
+    async savePoll(p){ db.polls[p.id] = clone(p); persist(); },
+    async deletePoll(id){ delete db.polls[id]; delete db.votes[id]; persist(); },
+    async castVote(pid, vid, v){
+      const p = db.polls[pid];
+      if (!p || pollState(p) !== 'open') throw new Error('CLOSED');
+      db.votes[pid] = db.votes[pid] || {};
+      if (db.votes[pid][vid]) throw new Error('DUPLICATE');
+      db.votes[pid][vid] = {...v, createdAt: Date.now()}; persist();
+    },
+    async deleteVote(pid, vid){ if (db.votes[pid]) delete db.votes[pid][vid]; persist(); },
+    async resetDemo(){ db = seed(); persist(); }
+  };
+}
+function seed(){
+  const now = Date.now(), H = 3600e3, D = 24 * H;
+  const mk = (names, descs) => names.map((n, i) => ({id: 'c' + (i + 1), name: n, desc: descs?.[i] || '', photo: ''}));
+  const p1 = {id:'demo-deco', title:'Best Class Decoration 2026', description:'Vote for your favourite class decoration. Choose up to 3 in order of preference.', type:'item', style:'ranked', maxVotes:3, minVotes:1, openAt:now-3*H, closeAt:now+2*D, status:'auto', showResults:'after_vote', extraLabel:'Class', extraRequired:false, oneVotePerDevice:true, createdAt:now,
+    candidates: mk(['Year 7 Amanah','Year 8 Bestari','Year 9 Cemerlang','Year 10 Dedikasi','Year 11 Ehsan'], ['Ocean theme','Space theme','Rainforest','Kampong Ayer','Recycled art'])};
+  const p2 = {id:'demo-staff', title:'Staff of the Year', description:'Choose 2 staff who inspired you this year.', type:'people', style:'equal', maxVotes:2, minVotes:1, openAt:now-6*D, closeAt:now-2*H, status:'auto', showResults:'after_close', extraLabel:'Staff ID', extraRequired:false, oneVotePerDevice:true, createdAt:now-6*D,
+    candidates: mk(['Aisyah Rahman','Hafiz Omar','Nurul Huda','Daniel Lim'], ['Science','Mathematics','Languages','ICT'])};
+  const voters = ['Ahmad','Siti','Faris','Nadia','Irfan','Amira','Haziq','Aqilah','Zikri','Balqis','Hakim','Liyana','Rizal','Syafiq'];
+  const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7);
+  const pickN = (arr, n) => { const a = [...arr]; const out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; };
+  const votes = {'demo-deco':{}, 'demo-staff':{}};
+  voters.forEach((n, i) => {
+    const w1 = ['c2','c2','c1','c3','c2','c5','c4','c1'][i % 8];
+    const rest = pickN(p1.candidates.map(c => c.id).filter(x => x !== w1), Math.floor(rnd() * 3));
+    votes['demo-deco'][voteDocId(n, '')] = {name:n, nameKey:voteDocId(n,''), extra:'', choices:[w1, ...rest], deviceId:'seed', createdAt: now - 3*H + i * 11 * 60e3};
+    votes['demo-staff'][voteDocId(n, '')] = {name:n, nameKey:voteDocId(n,''), extra:'', choices: i % 3 ? ['c1', pickN(['c2','c3','c4'],1)[0]] : pickN(['c2','c3','c4'], 2), deviceId:'seed', createdAt: now - 6*D + i * 7 * H};
+  });
+  return {polls: {[p1.id]: p1, [p2.id]: p2}, votes};
+}
+
+/* ---------------- FIREBASE backend ---------------- */
+async function FirebaseDB(cfg){
+  const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [{initializeApp}, fs, au] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-firestore.js'), import(B + 'firebase-auth.js')]);
+  const fb = initializeApp(cfg), db = fs.getFirestore(fb), auth = au.getAuth(fb);
+  const ms = v => v?.toMillis ? v.toMillis() : v;
+  const toPoll = d => { const x = d.data(); return {...x, id: d.id, openAt: ms(x.openAt), closeAt: ms(x.closeAt), updatedAt: ms(x.updatedAt)}; };
+  const err = e => console.error(e);
+  return {
+    mode: 'live',
+    onAuth(cb){ return au.onAuthStateChanged(auth, u => cb(u ? {email: u.email, name: u.displayName, isAdmin: ADMIN_EMAILS.includes((u.email || '').toLowerCase())} : null)); },
+    signIn(){ return au.signInWithPopup(auth, new au.GoogleAuthProvider()); },
+    signOut(){ return au.signOut(auth); },
+    watchPolls(cb){ return fs.onSnapshot(fs.collection(db, 'polls'), s => cb(s.docs.map(toPoll)), e => { err(e); cb([]); }); },
+    watchPoll(id, cb){ return fs.onSnapshot(fs.doc(db, 'polls', id), d => cb(d.exists() ? toPoll(d) : null), e => { err(e); cb(null); }); },
+    watchVotes(id, cb){ return fs.onSnapshot(fs.collection(db, 'polls', id, 'votes'), s => cb(s.docs.map(d => { const x = d.data(); return {...x, id: d.id, createdAt: ms(x.createdAt) || Date.now()}; })), e => { err(e); cb([]); }); },
+    async savePoll(p){ const {id, ...rest} = p; delete rest.updatedAt; await fs.setDoc(fs.doc(db, 'polls', id), {...rest, openAt: fs.Timestamp.fromMillis(p.openAt), closeAt: fs.Timestamp.fromMillis(p.closeAt), updatedAt: fs.serverTimestamp()}); },
+    async deletePoll(id){
+      const s = await fs.getDocs(fs.collection(db, 'polls', id, 'votes'));
+      for (let i = 0; i < s.docs.length; i += 400) { const b = fs.writeBatch(db); s.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+      await fs.deleteDoc(fs.doc(db, 'polls', id));
+    },
+    async castVote(pid, vid, v){
+      const ref = fs.doc(db, 'polls', pid, 'votes', vid);
+      try {
+        await fs.runTransaction(db, async t => { const s = await t.get(ref); if (s.exists()) throw new Error('DUPLICATE'); t.set(ref, {...v, createdAt: fs.serverTimestamp()}); });
+      } catch (e) {
+        if (e.message === 'DUPLICATE') throw e;
+        if (e.code === 'permission-denied') throw new Error('CLOSED');
+        throw e;
+      }
+    },
+    async deleteVote(pid, vid){ await fs.deleteDoc(fs.doc(db, 'polls', pid, 'votes', vid)); }
+  };
+}
+
+/* ---------------- app shell ---------------- */
+let DB;
+const state = {user: null, authReady: false};
+let cleanup = [], tickFns = [], langHook = null, backHook = null;
+function clearView(){ cleanup.forEach(f => { try { f(); } catch {} }); cleanup = []; charts.forEach(c => c.destroy()); charts = []; tickFns = []; langHook = null; backHook = null; closeModal(); }
+function paintCountdowns(){
+  $$('[data-until]').forEach(el => el.textContent = fmtDur(+el.dataset.until - Date.now()));
+  $$('[data-tiles]').forEach(el => {
+    const s = Math.floor(Math.max(0, +el.dataset.tiles - Date.now()) / 1000);
+    const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    const start = v[0] ? 0 : 1;
+    el.innerHTML = v.slice(start).map((x, i) => `<div class="tile"><b>${String(x).padStart(2, '0')}</b><span>${T('u' + (i + start))}</span></div>`).join('');
+  });
+}
+setInterval(() => { paintCountdowns(); tickFns.forEach(f => f()); }, 1000);
+const parts = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+const curPage = () => parts()[0] || '';
+
+function backTarget(){
+  const [pg, id] = parts();
+  if (pg === 'vote' || pg === 'admin') return '#/';
+  if (pg === 'edit') return id && id !== 'new' ? '#/live/' + encodeURIComponent(id) : '#/admin';
+  if (pg === 'live') return '#/admin';
+  if (pg === 'report') return '#/live/' + encodeURIComponent(id);
+  return null;
+}
+$('#backBtn').onclick = () => { buzz(5); if (backHook && backHook()) return; const t = backTarget(); if (t) location.hash = t; };
+
+function applyTheme(){ const t = localStorage.getItem('vs_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; $('meta[name=theme-color]').content = t === 'dark' ? '#142020' : '#0d9488'; }
+function applyLang(){
+  document.documentElement.lang = lang;
+  $$('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  $('#appname').textContent = T('appName'); document.title = T('appName');
+  $('#backBtn').title = T('back');
+  if (DB && DB.mode === 'demo') $('#banner').innerHTML = `<div class="demo no-print">${T('demoBanner')}</div>`;
+}
+function setLang(l){
+  if (l === lang) return; lang = l; localStorage.setItem('vs_lang', l); buzz(5); applyLang();
+  if (langHook) langHook(); else route();
+}
+$$('#langSeg button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
+/* install (PWA) */
+let deferredInstall = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; renderInstallSlot(); });
+addEventListener('appinstalled', () => { deferredInstall = null; toast(T('installed')); renderInstallSlot(); });
+function renderInstallSlot(){
+  const el = document.getElementById('installSlot'); if (!el) return;
+  const show = !isStandalone() && !sessionStorage.getItem('vs_hide_install') && (deferredInstall || isIOS || isPhone());
+  el.innerHTML = show ? `<div class="card installcard"><button class="btn icon ic-x" id="instX" aria-label="Close">✕</button><div class="ic-top"><img src="logo.png" alt=""><div style="min-width:0"><b>${T('installCardT')}</b><div class="small muted">${T('installCardS')}</div></div></div><button class="btn primary wide" id="instBtn">📲 ${T('installBtn')}</button></div>` : '';
+  if (show) { $('#instBtn').onclick = () => { buzz(8); doInstall(); }; $('#instX').onclick = () => { sessionStorage.setItem('vs_hide_install', '1'); renderInstallSlot(); }; }
+}
+async function doInstall(){
+  if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice.catch(() => {}); deferredInstall = null; return; }
+  modal(`<div class="center"><img src="logo.png" style="width:96px;height:96px" alt=""><h2 style="margin-top:10px">${T('installTitle')}</h2><p>${isIOS ? T('iosInstall') : T('andInstall')}</p><button class="btn primary wide" data-x>${T('ok')}</button></div>`, m => $('[data-x]', m).onclick = closeModal);
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* menu (bottom sheet) */
+$('#menuBtn').onclick = () => {
+  buzz(5);
+  const u = state.user, dark = document.documentElement.dataset.theme === 'dark';
+  const canInstall = !isStandalone() && (deferredInstall || isIOS || isPhone());
+  const items = [
+    `<a class="menu-item" href="#/" data-close><span class="ic">🏠</span><span class="sp">${T('home')}</span></a>`,
+    `<div class="menu-item"><span class="ic">🌐</span><span class="sp">${T('language')}</span><div class="seg"><button data-l="en" class="${lang==='en'?'on':''}">EN</button><button data-l="ms" class="${lang==='ms'?'on':''}">BM</button></div></div>`,
+    `<div class="menu-item" id="mDark"><span class="ic">🌙</span><span class="sp">${T('darkMode')}</span><span class="switch ${dark?'on':''}"></span></div>`,
+    canInstall ? `<div class="menu-item" id="mInst"><span class="ic">📲</span><span class="sp">${T('install')}</span><span class="muted">›</span></div>` : '',
+    u?.isAdmin || curPage() !== 'vote' ? `<a class="menu-item" href="#/admin" data-close><span class="ic">⚙️</span><span class="sp">${T('admin')}</span><span class="muted">›</span></a>` : '',
+    u ? `<div class="menu-item" id="mOut"><span class="ic">⎋</span><span class="sp">${T('signOut')}<div class="small muted">${esc(u.email)}</div></span></div>` : ''
+  ].join('');
+  modal(`<h2>${T('menu')}</h2>${items}`, m => {
+    $$('[data-close]', m).forEach(a => a.onclick = () => closeModal());
+    $$('[data-l]', m).forEach(b => b.onclick = () => { closeModal(); setLang(b.dataset.l); });
+    $('#mDark', m).onclick = () => { localStorage.setItem('vs_theme', dark ? 'light' : 'dark'); applyTheme(); closeModal(); buzz(5); if (langHook) langHook(); else route(); };
+    if ($('#mInst', m)) $('#mInst', m).onclick = () => { closeModal(); doInstall(); };
+    if ($('#mOut', m)) $('#mOut', m).onclick = async () => { closeModal(); await DB.signOut(); location.hash = '#/'; };
+  });
+};
+
+function route(){
+  clearView();
+  const [page, id] = parts();
+  $('#backBtn').classList.toggle('hidden', !backTarget());
+  window.scrollTo(0, 0);
+  if (page === 'vote' && id) return viewVote(id);
+  if (['admin', 'edit', 'live', 'report'].includes(page)) {
+    if (!state.authReady) { app.innerHTML = `<div class="loading">${T('checking')}</div>`; return; }
+    if (!state.user?.isAdmin) return viewLogin();
+    if (page === 'admin') return viewAdmin();
+    if (page === 'edit') return viewEdit(id || 'new');
+    if (page === 'live') return viewLive(id);
+    if (page === 'report') return viewReport(id);
+  }
+  viewHome();
+}
+
+/* ---------------- HOME ---------------- */
+function viewHome(){
+  app.innerHTML = `<div class="card hero hero-home"><img src="logo.png" alt="PandaVote"><div style="position:relative;z-index:1"><h1 style="margin-bottom:2px">${T('appName')}</h1><div class="small muted" style="font-weight:600;margin-bottom:6px">${T('tagline')}</div><div class="muted">${T('homeSub')}</div></div></div><div id="installSlot"></div><div id="list" class="grid"><div class="loading">${T('loading')}</div></div>`;
+  renderInstallSlot();
+  let polls = [], sig = '';
+  const order = {open: 0, upcoming: 1, closed: 2};
+  const visible = () => polls.filter(p => p.status !== 'draft').sort((a, b) => order[pollState(a)] - order[pollState(b)] || b.openAt - a.openAt);
+  const render = () => {
+    const vis = visible(); sig = vis.map(p => pollState(p)).join();
+    $('#list').innerHTML = vis.length ? vis.map(p => { const st = pollState(p); const col = st === 'open' ? '#16a34a' : st === 'upcoming' ? '#d97706' : '#9ca3af';
+      return `<div class="card pollcard" data-go="#/vote/${encodeURIComponent(p.id)}"><span class="stripe" style="background:${col}"></span><div class="row between">${badge(st)}<span class="small muted">${p.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')} · ${T('pickN',{n:p.maxVotes})}</span></div><h2 style="margin:12px 0 4px">${esc(p.title)}</h2><p class="muted small" style="margin:0 0 8px">${esc(p.description || '')}</p><div class="small muted" style="margin-top:auto">${timeInfo(p)}</div><div style="margin-top:12px"><span class="btn ${st==='open'?'primary':''} wide">${st==='open'?T('voteNow')+' →':st==='closed'?T('viewResult'):T('view')}</span></div></div>`; }).join('')
+      : `<div class="card muted center">${T('noVoting')}</div>`;
+    $$('[data-go]').forEach(c => c.onclick = () => { buzz(5); location.hash = c.dataset.go; });
+    paintCountdowns();
+  };
+  cleanup.push(DB.watchPolls(x => { polls = x; render(); }));
+  tickFns.push(() => { if (visible().map(p => pollState(p)).join() !== sig) render(); });
+}
+
+/* ---------------- LOGIN ---------------- */
+function viewLogin(){
+  const u = state.user;
+  app.innerHTML = `<div class="card" style="max-width:420px;margin:30px auto;text-align:center"><div class="bigicon">🔐</div><h1>${T('adminSignIn')}</h1>
+  ${u ? `<p class="muted">${T('notAdmin', {e: esc(u.email)})}</p><button class="btn" id="lo">${T('signOut')}</button>`
+      : `<p class="muted">${T('onlyAdmins')}</p><button class="btn primary big wide" id="li">${DB.mode==='demo'?T('demoAdmin'):T('google')}</button>`}</div>`;
+  const li = $('#li'); if (li) li.onclick = () => DB.signIn().catch(e => toast(T('signFail') + ': ' + (e.code || e.message)));
+  const lo = $('#lo'); if (lo) lo.onclick = () => DB.signOut();
+}
+
+/* ---------------- VOTER ---------------- */
+function viewVote(id){
+  let poll, votes = [], votesLoaded = false, lastSt = null;
+  const vs = {step: 'name', name: '', extra: '', picks: []};
+  const KEY = 'vs_voted_' + id;
+  const getMine = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  app.innerHTML = `<div id="vtop"><div class="loading">${T('loading')}</div></div><div id="vmain"></div><div id="vres"></div>`;
+  const rp = ResultsPanel($('#vres'));
+
+  function renderTop(){
+    const st = pollState(poll);
+    const showTiles = st === 'open' && poll.status === 'auto';
+    $('#vtop').innerHTML = `<div class="card hero"><div class="row between">${badge(st)}<span class="small muted">${poll.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')}</span></div><h1 style="margin-top:10px">${esc(poll.title)}</h1>${poll.description?`<div class="muted">${esc(poll.description)}</div>`:''}
+      ${showTiles ? `<div class="small muted" style="margin-top:12px;text-align:center">${T('closesIn')}</div>${tiles(poll.closeAt)}` : `<div class="small muted" style="margin-top:8px">${timeInfo(poll)}</div>`}</div>`;
+    paintCountdowns();
+  }
+  function doneHTML(mine){
+    const names = (mine.choices || []).map((cid, i) => { const c = poll.candidates.find(x => x.id === cid); return c ? `<div class="chip">${avatar({...c, idx: poll.candidates.indexOf(c)}, poll, 26)}${poll.style==='ranked'?`<b>${i+1}.</b>`:''} ${esc(c.name)}</div>` : ''; }).join('');
+    return `<div class="card center"><div class="bigicon done-anim">✅</div><h2>${T('thanks', {n: mine.name ? ', ' + esc(mine.name) : ''})}</h2><p class="muted">${T('recorded')}</p><div>${names}</div></div>`;
+  }
+  function renderMain(){
+    const st = pollState(poll); lastSt = st;
+    let mine = getMine();
+    if (mine && votesLoaded && !votes.find(v => v.id === mine.id)) { localStorage.removeItem(KEY); mine = null; if (vs.step === 'done') vs.step = 'name'; }
+    const m = $('#vmain');
+    if (st === 'draft') { m.innerHTML = `<div class="card center muted">${T('notPublished')}</div>`; return; }
+    if (st === 'upcoming') { m.innerHTML = `<div class="card center"><div class="muted">${T('opensInBig')}</div>${tiles(poll.openAt)}<div class="small muted" style="margin-top:8px">${T('autoOpen', {d: fmtDT(poll.openAt)})}</div></div>`; paintCountdowns(); return; }
+    if (vs.step === 'done' || (mine && poll.oneVotePerDevice !== false)) { m.innerHTML = doneHTML(mine || {name: vs.name, choices: vs.picks}); return; }
+    if (st === 'closed') { m.innerHTML = `<div class="card center"><div class="bigicon">🔒</div><h2>${T('closedTitle')}</h2><p class="muted small">${poll.status==='closed'?T('closedByOrg'):T('closedOnD',{d:fmtDT(poll.closeAt)})}</p></div>`; return; }
+    if (vs.step === 'name') {
+      m.innerHTML = `<div class="card" style="max-width:520px;margin:0 auto 16px"><div class="steps"><i class="on"></i><i></i></div><h2>${T('step1')}</h2>
+        <label for="vname">${T('fullName')} *</label><input id="vname" maxlength="80" autocomplete="name" enterkeyhint="next" value="${esc(vs.name)}" placeholder="${T('namePh')}">
+        ${poll.extraLabel ? `<label for="vextra">${esc(poll.extraLabel)}${poll.extraRequired?' *':' '+T('optional')}</label><input id="vextra" maxlength="60" enterkeyhint="go" value="${esc(vs.extra)}">` : ''}
+        <p class="small muted">${T('nameNote')}</p>
+        <button class="btn primary big wide" id="vnext">${T('next')} →</button></div>`;
+      const go = () => {
+        vs.name = $('#vname').value.trim().replace(/\s+/g, ' ');
+        vs.extra = ($('#vextra')?.value || '').trim();
+        if (vs.name.length < 2) { buzz([30, 40, 30]); return toast(T('enterName')); }
+        if (poll.extraLabel && poll.extraRequired && !vs.extra) { buzz([30, 40, 30]); return toast(T('fillX', {x: esc(poll.extraLabel)})); }
+        if (votes.find(v => v.id === voteDocId(vs.name, vs.extra))) { buzz([30, 40, 30]); return toast(T('alreadyVoted')); }
+        buzz(8); vs.step = 'pick'; renderMain(); window.scrollTo({top: $('#vmain').offsetTop - 70, behavior: 'smooth'});
+      };
+      $('#vname').oninput = e => vs.name = e.target.value;
+      if ($('#vextra')) $('#vextra').oninput = e => vs.extra = e.target.value;
+      $('#vnext').onclick = go;
+      $$('input', m).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+      if (!isPhone()) setTimeout(() => $('#vname')?.focus(), 50);
+      return;
+    }
+    // pick step
+    vs.picks = vs.picks.filter(cid => poll.candidates.some(c => c.id === cid));
+    m.innerHTML = `<div class="card"><div class="steps"><i class="on"></i><i class="on"></i></div><div class="row between"><h2 style="margin:0">${T('step2')}</h2><button class="btn" id="vback">← ${T('back')}</button></div>
+      <p class="muted small">${T('votingAs')} <b>${esc(vs.name)}</b>${vs.extra?` (${esc(vs.extra)})`:''}. ${ruleText(poll)}</p>
+      <div class="cands">${poll.candidates.map((c, i) => `<div class="cand" data-id="${esc(c.id)}"><span class="pick"></span>${avatar({...c, idx: i}, poll, 72)}<div class="nm" style="margin-top:8px">${esc(c.name)}</div>${c.desc?`<div class="ds">${esc(c.desc)}</div>`:''}</div>`).join('')}</div></div>
+      <div class="sticky"><div class="ringbox"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.9"/><circle class="fg" cx="18" cy="18" r="15.9" stroke-dasharray="0 100"/></svg><span id="vcount"></span></div><div style="min-width:0"><b class="small">${T('selectedOf')}</b><div class="small muted" id="vhint"></div></div><span class="spacer"></span><button class="btn primary big" id="vsubmit">${T('submit')}</button></div>`;
+    $('#vback').onclick = () => { buzz(5); vs.step = 'name'; renderMain(); };
+    $('.cands', m).onclick = e => {
+      const card = e.target.closest('.cand'); if (!card) return;
+      const cid = card.dataset.id, i = vs.picks.indexOf(cid);
+      if (i >= 0) { vs.picks.splice(i, 1); buzz(5); }
+      else if (vs.picks.length >= poll.maxVotes) { if (poll.maxVotes === 1) { vs.picks = [cid]; buzz(10); } else { buzz([30, 40, 30]); return toast(T('maxChoices', {n: poll.maxVotes})); } }
+      else { vs.picks.push(cid); buzz(10); }
+      updatePicks();
+    };
+    $('#vsubmit').onclick = submit;
+    updatePicks();
+  }
+  function updatePicks(){
+    $$('.cand').forEach(el => { const i = vs.picks.indexOf(el.dataset.id); el.classList.toggle('sel', i >= 0); $('.pick', el).textContent = i < 0 ? '' : poll.style === 'ranked' ? ord(i) : '✓'; });
+    const n = vs.picks.length, min = poll.minVotes || 1;
+    $('#vcount').textContent = `${n}/${poll.maxVotes}`;
+    $('.ringbox .fg').setAttribute('stroke-dasharray', `${n / poll.maxVotes * 100} 100`);
+    $('#vhint').textContent = n < min ? T('atLeast', {n: min}) : n < poll.maxVotes ? T('canMore') : T('ready');
+    $('#vsubmit').disabled = n < min;
+  }
+  async function submit(){
+    buzz(8);
+    const list = vs.picks.map((cid, i) => { const c = poll.candidates.find(x => x.id === cid); return `<div class="chip">${avatar({...c, idx: poll.candidates.indexOf(c)}, poll, 26)}${poll.style==='ranked'?`<b>${ord(i)}</b>`:''} ${esc(c.name)}</div>`; }).join('');
+    if (!await confirmBox(T('confirmTitle'), `<p class="muted small">${T('name')}: <b>${esc(vs.name)}</b>${vs.extra?` · ${esc(vs.extra)}`:''}</p>${list}<p class="small muted">${T('cantChange')}</p>`, T('submit'))) return;
+    const btn = $('#vsubmit'); if (btn) { btn.disabled = true; btn.textContent = T('sending'); }
+    const vid = voteDocId(vs.name, vs.extra);
+    try {
+      await DB.castVote(id, vid, {name: vs.name, nameKey: vid, extra: vs.extra, choices: [...vs.picks], deviceId});
+      localStorage.setItem(KEY, JSON.stringify({id: vid, name: vs.name, choices: vs.picks, at: Date.now()}));
+      vs.step = 'done'; renderMain(); renderResults(); window.scrollTo({top: 0, behavior: 'smooth'});
+      buzz([20, 60, 40]); confetti(); toast(T('submitted'));
+    } catch (e) {
+      buzz([30, 40, 30]);
+      if (e.message === 'DUPLICATE') toast(T('dupVoted', {n: esc(vs.name)}));
+      else if (e.message === 'CLOSED') toast(T('notOpen'));
+      else toast(T('submitFail') + ': ' + esc(e.code || e.message));
+      if (btn) { btn.textContent = T('submit'); updatePicks(); }
+    }
+  }
+  function renderResults(){
+    const st = pollState(poll), voted = !!getMine() || vs.step === 'done';
+    const can = state.user?.isAdmin || (poll.showResults === 'after_vote' && (voted || st === 'closed')) || (poll.showResults === 'after_close' && st === 'closed');
+    if (!can || st === 'draft' || st === 'upcoming') {
+      rp.reset();
+      if ((voted || st === 'closed') && st !== 'upcoming' && st !== 'draft') $('#vres').innerHTML = `<div class="card center small muted">${poll.showResults==='after_close'?T('resultsAfterClose'):T('resultsByOrg')}</div>`;
+      return;
+    }
+    if (!$('#vres .rp')) rp.reset();
+    rp.update(poll, votes, st === 'closed' ? T('finalResults') : T('liveResults'));
+  }
+  backHook = () => { if (vs.step === 'pick') { vs.step = 'name'; renderMain(); return true; } return false; };
+  langHook = () => { if (!poll) return; renderTop(); renderMain(); rp.reset(); if (votesLoaded) renderResults(); };
+  cleanup.push(DB.watchPoll(id, p => {
+    if (!p) { app.innerHTML = `<div class="card center"><h2>${T('notFound')}</h2><a class="btn" href="#/">← ${T('home')}</a></div>`; return; }
+    const first = !poll; poll = p;
+    if (!$('#vtop')) return;
+    renderTop();
+    if (first || vs.step !== 'pick' || pollState(poll) !== lastSt) renderMain();
+    if (votesLoaded) renderResults();
+  }));
+  cleanup.push(DB.watchVotes(id, v => {
+    votes = v; const firstLoad = !votesLoaded; votesLoaded = true;
+    if (!poll || !$('#vtop')) return;
+    if (firstLoad && getMine()) renderMain();
+    renderResults();
+  }));
+  tickFns.push(() => { if (poll && pollState(poll) !== lastSt) { renderTop(); renderMain(); renderResults(); } });
+}
+
+/* ---------------- ADMIN LIST ---------------- */
+function viewAdmin(){
+  app.innerHTML = `<div class="row between" style="margin-bottom:14px"><h1 style="margin:0">${T('votings')}</h1><div class="row" style="gap:6px">${DB.mode==='demo'?`<button class="btn" id="rsd">↺ ${T('resetDemo')}</button>`:''}<a class="btn primary" href="#/edit/new">＋ ${T('newVoting')}</a></div></div><div id="alist" class="grid"><div class="loading">${T('loading')}</div></div>`;
+  if ($('#rsd')) $('#rsd').onclick = async () => { if (await confirmBox(T('resetQ'), T('resetBody'), T('reset'), true)) DB.resetDemo(); };
+  let polls = [];
+  const render = () => {
+    const list = [...polls].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $('#alist').innerHTML = list.length ? list.map(p => { const e = encodeURIComponent(p.id); return `<div class="card"><div class="row between">${badge(pollState(p))}<span class="small muted">${p.style==='ranked'?T('ranked'):T('equal')} · ${T('max')} ${p.maxVotes}</span></div>
+      <h2 style="margin:12px 0 4px">${esc(p.title)}</h2><div class="small muted">${p.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')} · ${(p.candidates||[]).length} ${T('choicesW')}</div>
+      <div class="small muted" style="margin:6px 0">🕒 ${fmtDT(p.openAt)} → ${fmtDT(p.closeAt)}</div><div class="small">${timeInfo(p)}</div>
+      <div class="scrollx" style="margin-top:auto;padding-top:12px"><a class="btn primary" href="#/live/${e}">📊 ${T('live')}</a><a class="btn" href="#/edit/${e}">✏️ ${T('edit')}</a><a class="btn" href="#/report/${e}">📄 ${T('report')}</a><button class="btn icon" data-dup="${esc(p.id)}" title="${T('duplicate')}">⧉</button><button class="btn icon danger" data-del="${esc(p.id)}" title="${T('del')}">🗑</button></div></div>`; }).join('')
+      : `<div class="card center"><div class="bigicon">🗳️</div><p class="muted">${T('noVotings')}</p><a class="btn primary" href="#/edit/new">${T('createFirst')}</a></div>`;
+    paintCountdowns();
+  };
+  $('#alist').onclick = async e => {
+    const dup = e.target.closest('[data-dup]'), del = e.target.closest('[data-del]');
+    if (dup) { const p = clone(polls.find(x => x.id === dup.dataset.dup)); p.id = uid(); p.title += T('copySuffix'); p.status = 'draft'; p.createdAt = Date.now(); await DB.savePoll(p); toast(T('dupDone')); }
+    if (del) { const p = polls.find(x => x.id === del.dataset.del); if (await confirmBox(T('delQ'), T('delBody', {t: esc(p.title)}), T('del'), true)) { await DB.deletePoll(p.id); toast(T('deleted')); } }
+  };
+  cleanup.push(DB.watchPolls(x => { polls = x; render(); }));
+}
+
+/* ---------------- EDITOR ---------------- */
+function fileToThumb(file, size = 200){
+  return new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const c = document.createElement('canvas'), s = Math.min(img.width, img.height); c.width = c.height = size; c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .8)); };
+    img.onerror = rej; img.src = url; });
+}
+function viewEdit(id){
+  const isNew = id === 'new', now = Date.now();
+  const opt = (v, cur, label) => `<option value="${v}" ${String(v)===String(cur)?'selected':''}>${label}</option>`;
+  let p = null, voteCount = 0;
+  if (isNew) { p = {id: uid(), title:'', description:'', type:'item', style:'equal', maxVotes:3, minVotes:1, openAt: roundMin(now), closeAt: roundMin(now) + 24*3600e3, status:'auto', showResults:'after_vote', extraLabel:'', extraRequired:false, oneVotePerDevice:true, candidates:[{id:uid(),name:'',desc:'',photo:''},{id:uid(),name:'',desc:'',photo:''}], createdAt: now}; render(); }
+  else {
+    app.innerHTML = `<div class="loading">${T('loading')}</div>`;
+    cleanup.push(DB.watchPoll(id, x => { if (p) return; if (!x) { app.innerHTML = `<div class="card">${T('notFound')}. <a href="#/admin">${T('back')}</a></div>`; return; } p = x; render(); }));
+    cleanup.push(DB.watchVotes(id, v => { voteCount = v.length; const w = $('#votewarn'); if (w) { w.classList.toggle('hidden', !voteCount); w.innerHTML = T('voteWarn', {n: voteCount}); } }));
+  }
+  function readForm(){
+    if (!$('#f-title')) return;
+    p.title = $('#f-title').value.trim(); p.description = $('#f-desc').value.trim(); p.type = $('#f-type').value;
+    p.style = $('#f-style').value; p.showResults = $('#f-show').value; p.maxVotes = +$('#f-max').value; p.minVotes = Math.min(+$('#f-min').value, p.maxVotes);
+    p.openAt = new Date($('#f-open').value).getTime(); p.closeAt = new Date($('#f-close').value).getTime(); p.status = $('#f-status').value;
+    p.extraLabel = $('#f-extra').value.trim(); p.extraRequired = $('#f-extrareq').checked; p.oneVotePerDevice = $('#f-device').checked;
+  }
+  langHook = () => { if (p) { readForm(); render(); } };
+  function render(){
+    app.innerHTML = `<h1 style="margin:0 0 14px">${isNew?T('newVoting'):T('editVoting')}</h1>
+    <div class="card"><h2>${T('s1')}</h2>
+      <label>${T('title')} *</label><input id="f-title" maxlength="120" value="${esc(p.title)}" placeholder="${T('titlePh')}">
+      <label>${T('description')}</label><textarea id="f-desc" rows="2" maxlength="500" placeholder="${T('descPh')}">${esc(p.description)}</textarea>
+      <label>${T('votingFor')}</label><select id="f-type">${opt('item',p.type,T('optItems'))}${opt('people',p.type,T('optPeople'))}</select>
+    </div>
+    <div class="card"><h2>${T('s2')}</h2>
+      <div class="two"><div><label>${T('style')}</label><select id="f-style">${opt('equal',p.style,T('optEqual'))}${opt('ranked',p.style,T('optRanked'))}</select></div>
+      <div><label>${T('showRes')}</label><select id="f-show">${opt('after_vote',p.showResults,T('optAfterVote'))}${opt('after_close',p.showResults,T('optAfterClose'))}${opt('never',p.showResults,T('optNever'))}</select></div></div>
+      <div class="two"><div><label>${T('maxPicks')}</label><select id="f-max">${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,p.maxVotes,n)).join('')}</select></div>
+      <div><label>${T('minPicks')}</label><select id="f-min">${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,p.minVotes||1,n)).join('')}</select></div></div>
+      <p class="small muted" id="f-help" style="margin-bottom:0"></p>
+    </div>
+    <div class="card"><h2>${T('s3')}</h2>
+      <div class="two"><div><label>${T('opens')}</label><input type="datetime-local" id="f-open" value="${p.openAt?toLocalInput(p.openAt):''}"></div><div><label>${T('closes')}</label><input type="datetime-local" id="f-close" value="${p.closeAt?toLocalInput(p.closeAt):''}"></div></div>
+      <div class="small muted" style="margin-top:10px">${T('quickLen')}</div><div class="scrollx" style="margin-top:6px">${[['l30m',.5],['l1h',1],['l1d',24],['l3d',72],['l1w',168]].map(([l,h])=>`<button class="btn icon small" data-len="${h}">${T(l)}</button>`).join('')}</div>
+      <label>${T('status')}</label><select id="f-status">${opt('auto',p.status,T('optAuto'))}${opt('open',p.status,T('optOpen'))}${opt('closed',p.status,T('optClosed'))}${opt('draft',p.status,T('optDraft'))}</select>
+    </div>
+    <div class="card"><h2>${T('s4')}</h2>
+      <p class="small muted" style="margin-top:0">${T('voterNote')}</p>
+      <div class="two"><div><label>${T('extraField')}</label><input id="f-extra" maxlength="40" value="${esc(p.extraLabel)}" placeholder="${T('extraPh')}"></div>
+      <div><label class="hide-sm">&nbsp;</label><label class="chk"><input type="checkbox" id="f-extrareq" ${p.extraRequired?'checked':''}> ${T('extraReq')}</label></div></div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="f-device" ${p.oneVotePerDevice!==false?'checked':''}> ${T('oneDevice')}</label>
+    </div>
+    <div class="card"><div class="row between"><h2 style="margin:0">5 · <span id="f-clabel"></span> <span class="muted" id="ccount"></span></h2><div class="row" style="gap:6px"><button class="btn" id="cbulk">${T('bulkAdd')}</button><button class="btn primary" id="cadd">＋ ${T('add')}</button></div></div>
+      <div id="votewarn" class="provisional ${voteCount?'':'hidden'}" style="margin-top:12px">${T('voteWarn', {n: voteCount})}</div>
+      <div id="clist"></div>
+    </div>
+    <div class="sticky"><span class="small muted" id="f-err" style="min-width:0"></span><span class="spacer"></span><button class="btn primary big" id="fsave">💾 ${T('save')}</button></div>`;
+    const syncHelp = () => {
+      const max = +$('#f-max').value; let min = +$('#f-min').value; if (min > max) { $('#f-min').value = max; min = max; }
+      $('#f-help').textContent = ruleText({style: $('#f-style').value, maxVotes: max, minVotes: min});
+      $('#f-clabel').textContent = $('#f-type').value === 'people' ? T('candidates') : T('items');
+    };
+    ['f-max','f-min','f-style','f-type'].forEach(i => $('#'+i).onchange = () => { syncHelp(); if (i === 'f-type') { p.type = $('#f-type').value; renderCands(); } });
+    $$('[data-len]').forEach(b => b.onclick = () => { buzz(5); const o = new Date($('#f-open').value).getTime() || Date.now(); $('#f-close').value = toLocalInput(o + (+b.dataset.len) * 3600e3); });
+    $('#cadd').onclick = () => { buzz(5); p.candidates.push({id: uid(), name:'', desc:'', photo:''}); renderCands(); $$('#clist [data-f=name]').pop()?.focus(); };
+    $('#cbulk').onclick = () => modal(`<h2>${T('bulkAdd')}</h2><p class="small muted">${T('bulkHelp')}</p><textarea id="bulk" rows="8"></textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>${T('cancel')}</button><button class="btn primary" data-ok>${T('add')}</button></div>`, m => {
+      $('[data-x]', m).onclick = closeModal;
+      $('[data-ok]', m).onclick = () => { $('#bulk').value.split('\n').map(s => s.trim()).filter(Boolean).forEach(line => { const [n, ...d] = line.split(/\s+-\s+/); p.candidates.push({id: uid(), name: n.trim(), desc: d.join(' - ').trim(), photo: ''}); }); p.candidates = p.candidates.filter(c => c.name.trim() || c.photo); closeModal(); renderCands(); };
+    });
+    $('#clist').oninput = e => { const el = e.target; if (el.dataset.f && el.dataset.f !== 'file') p.candidates[+el.dataset.i][el.dataset.f] = el.value; if (el.dataset.f === 'name') { const av = el.closest('.cand-row').querySelector('.avatar'); if (av && av.tagName === 'DIV') av.textContent = initials(el.value); } };
+    $('#clist').onchange = async e => { const el = e.target; if (el.dataset.f === 'file' && el.files[0]) { try { p.candidates[+el.dataset.i].photo = await fileToThumb(el.files[0]); renderCands(); } catch { toast(T('imgFail')); } } };
+    $('#clist').onclick = e => {
+      const b = e.target.closest('[data-act]'); if (!b) return; const i = +b.dataset.i, c = p.candidates; buzz(5);
+      if (b.dataset.act === 'up' && i > 0) [c[i-1], c[i]] = [c[i], c[i-1]];
+      if (b.dataset.act === 'down' && i < c.length - 1) [c[i+1], c[i]] = [c[i], c[i+1]];
+      if (b.dataset.act === 'del') c.splice(i, 1);
+      if (b.dataset.act === 'nophoto') c[i].photo = '';
+      if (b.dataset.act === 'photo') return $(`#file${i}`).click();
+      renderCands();
+    };
+    $('#fsave').onclick = save;
+    syncHelp(); renderCands();
+  }
+  function renderCands(){
+    $('#ccount').textContent = `(${p.candidates.length})`;
+    $('#clist').innerHTML = p.candidates.map((c, i) => `<div class="cand-row">
+      <div class="row" style="flex-wrap:nowrap;gap:8px">${avatar({...c, idx: i}, p, 42)}<input data-i="${i}" data-f="name" value="${esc(c.name)}" placeholder="${p.type==='people'?T('candName'):T('itemName')} *" maxlength="80"></div>
+      <input data-i="${i}" data-f="desc" value="${esc(c.desc)}" placeholder="${T('shortDesc')}" maxlength="120">
+      <div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn icon" data-act="photo" data-i="${i}">📷 ${T('photo')}</button>${c.photo?`<button class="btn icon" data-act="nophoto" data-i="${i}">✕</button>`:''}<input type="file" accept="image/*" id="file${i}" data-i="${i}" data-f="file" class="hidden"><span class="spacer"></span><button class="btn icon" data-act="up" data-i="${i}">↑</button><button class="btn icon" data-act="down" data-i="${i}">↓</button><button class="btn icon danger" data-act="del" data-i="${i}">🗑</button></div>
+      </div>`).join('') || `<p class="muted">${T('noChoices')}</p>`;
+  }
+  async function save(){
+    const err = m => { buzz([30, 40, 30]); $('#f-err').textContent = '⚠️ ' + m; toast(esc(m)); };
+    readForm();
+    p.candidates = p.candidates.map(c => ({...c, name: c.name.trim(), desc: (c.desc || '').trim()})).filter(c => c.name);
+    if (!p.title) return err(T('errTitle'));
+    if (!p.openAt || !p.closeAt) return err(T('errTime'));
+    if (p.closeAt <= p.openAt) return err(T('errOrder'));
+    if (p.candidates.length < 2) { renderCands(); return err(T('errTwo')); }
+    if (p.maxVotes > p.candidates.length) return err(T('errMax', {m: p.maxVotes, n: p.candidates.length}));
+    const names = p.candidates.map(c => c.name.toLowerCase()); if (new Set(names).size !== names.length) return err(T('errDup'));
+    if (JSON.stringify(p).length > 900000) return err(T('errBig'));
+    const btn = $('#fsave'); btn.disabled = true; btn.textContent = T('saving');
+    try { await DB.savePoll(p); buzz(10); toast(T('saved')); location.hash = '#/live/' + encodeURIComponent(p.id); }
+    catch (e) { btn.disabled = false; btn.textContent = '💾 ' + T('save'); err(T('saveFail') + ': ' + (e.code || e.message)); }
+  }
+}
+
+/* ---------------- LIVE (admin) ---------------- */
+function csvDownload(poll, votes){
+  const t = tally(poll, votes), q = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const byId = Object.fromEntries(poll.candidates.map(c => [c.id, c.name]));
+  const L = [[T('csvVoting'), poll.title], [T('status'), stLabel(pollState(poll))], [T('csvPeriod'), fmtDT(poll.openAt) + ' - ' + fmtDT(poll.closeAt)], [T('style'), poll.style === 'ranked' ? T('ranked') : T('equal')], [T('kvVoters'), t.voters], [T('csvGenerated'), fmtDT(Date.now())], [],
+    [T('csvRank'), poll.type === 'people' ? T('candidate') : T('item'), T('thVotes'), T('thPoints'), T('thFirst'), T('thPct')], ...t.rows.map(r => [r.rank, r.name, r.votes, r.points, r.first, r.pct]), [],
+    [T('no'), T('csvVoter'), poll.extraLabel || T('csvExtra'), T('time'), T('csvOrder')], ...[...votes].sort((a, b) => a.createdAt - b.createdAt).map((v, i) => [i + 1, v.name, v.extra, fmtDT(v.createdAt), (v.choices || []).map(c => byId[c] || T('removedChoice')).join(' > ')])];
+  const blob = new Blob(['﻿' + L.map(r => r.map(q).join(',')).join('\r\n')], {type: 'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (poll.title.replace(/[^\w\- ]+/g, '').trim() || 'voting') + ' results.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function viewLive(id){
+  let poll = null, votes = [], lastSt = null, search = '', knownVotes = null;
+  app.innerHTML = `<div id="ltop"><div class="loading">${T('loading')}</div></div><div class="stats" id="lstats"></div><div class="split"><div id="lres"></div><div id="lshare"></div></div><div id="lvoters"></div>`;
+  const rp = ResultsPanel($('#lres'));
+  const voteUrl = () => location.href.split('#')[0] + '#/vote/' + encodeURIComponent(id);
+  function renderTop(){
+    const st = pollState(poll); lastSt = st;
+    const btns = [];
+    if (st !== 'open') btns.push(`<button class="btn ok" data-s="open">${T('openNow')}</button>`);
+    if (st === 'open' || st === 'upcoming') btns.push(`<button class="btn danger" data-s="closed">${T('closeNow')}</button>`);
+    if (poll.status !== 'auto') btns.push(`<button class="btn" data-s="auto">${T('followSched')}</button>`);
+    $('#ltop').innerHTML = `<div class="card"><div class="row" style="gap:8px">${badge(st)}<span class="small muted">${poll.style==='ranked'?T('ranked'):T('equal')} · ${T('max')} ${poll.maxVotes}</span></div><h1 style="margin:8px 0 2px">${esc(poll.title)}</h1><div class="small muted">🕒 ${fmtDT(poll.openAt)} → ${fmtDT(poll.closeAt)}</div>
+      <div class="scrollx" style="margin-top:12px">${btns.join('')}<a class="btn" href="#/edit/${encodeURIComponent(id)}">✏️ ${T('edit')}</a><a class="btn primary" href="#/report/${encodeURIComponent(id)}">${T('finalReport')}</a></div></div>`;
+    $$('[data-s]').forEach(b => b.onclick = async () => {
+      const s = b.dataset.s; buzz(8);
+      if (s === 'closed' && !await confirmBox(T('closeQ'), T('closeBody'), T('closeBtn'), true)) return;
+      if (s === 'auto' && Date.now() > poll.closeAt) return toast(T('schedEnded'));
+      await DB.savePoll({...poll, status: s}); toast(s === 'open' ? T('tOpened') : s === 'closed' ? T('tClosed') : T('tSched'));
+    });
+  }
+  function renderStats(){
+    const t = tally(poll, votes), st = pollState(poll);
+    const lead = t.winners.length ? (t.winners.length > 1 ? T('tieN', {n: t.winners.length}) : t.winners[0].name) : '—';
+    const timed = st === 'upcoming' || (st === 'open' && poll.status === 'auto');
+    const time = timed ? `<b class="countdown" data-until="${st === 'upcoming' ? poll.openAt : poll.closeAt}"></b>` : `<b>${stLabel(st)}</b>`;
+    $('#lstats').innerHTML = `<div class="stat"><span class="small muted">${T('statVoters')}</span><b>${t.voters}</b></div><div class="stat"><span class="small muted">${T('statPicks')}</span><b>${t.selections}</b></div><div class="stat"><span class="small muted">${st==='upcoming'?T('opensIn'):timed?T('closesIn'):T('status')}</span>${time}</div><div class="stat"><span class="small muted">${st==='closed'?T('winner'):T('leading')}</span><b title="${esc(lead)}">${esc(lead)}</b></div>`;
+    rp.update(poll, votes, `${st === 'closed' ? T('finalResults') : T('liveResults')} <button class="btn icon no-print" id="present" title="${T('present')}">⛶</button>`);
+    $('#present').onclick = () => { const el = $('#lres .rp'); document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.(); };
+    paintCountdowns();
+  }
+  function renderShare(){
+    if ($('#qrbox')) return;
+    $('#lshare').innerHTML = `<div class="card"><h2>${T('voterLink')}</h2><p class="small muted" style="margin-top:0">${T('shareHelp')}</p><div class="qr" id="qrbox"></div>
+      <input id="vurl" readonly value="${esc(voteUrl())}"><div class="scrollx" style="margin-top:10px">${navigator.share?`<button class="btn primary" id="shr">${T('share')}</button>`:''}<button class="btn" id="cpy">${T('copy')}</button><a class="btn" href="${esc(voteUrl())}" target="_blank">${T('open')}</a><button class="btn" id="qrdl">${T('qr')}</button></div></div>`;
+    if (window.QRCode) new QRCode($('#qrbox'), {text: voteUrl(), width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M});
+    else $('#qrbox').innerHTML = `<span class="small" style="color:#555">${T('qrFail')}</span>`;
+    if ($('#shr')) $('#shr').onclick = () => navigator.share({title: poll.title, text: poll.title, url: voteUrl()}).catch(() => {});
+    $('#cpy').onclick = () => { buzz(8); navigator.clipboard?.writeText(voteUrl()).then(() => toast(T('linkCopied')), () => { $('#vurl').select(); document.execCommand('copy'); toast(T('linkCopied')); }); };
+    $('#qrdl').onclick = () => { const c = $('#qrbox canvas'), img = $('#qrbox img'); const src = c ? c.toDataURL('image/png') : img?.src; if (!src) return; const a = document.createElement('a'); a.href = src; a.download = 'voting-qr.png'; a.click(); };
+  }
+  function renderVoters(){
+    const byId = Object.fromEntries(poll.candidates.map(c => [c.id, c.name]));
+    const list = [...votes].sort((a, b) => b.createdAt - a.createdAt).filter(v => !search || (v.name + ' ' + (v.extra || '')).toLowerCase().includes(search));
+    const html = `<div class="row between"><h2 style="margin:0">${T('votersN', {n: votes.length})}</h2><div class="row" style="gap:6px;flex:1;justify-content:flex-end"><input id="vsearch" placeholder="${T('searchName')}" style="max-width:200px;padding:8px 10px;font-size:15px" value="${esc(search)}"><button class="btn" id="csv">${T('csv')}</button></div></div>
+      ${isPhone() ? `<div style="margin-top:6px">${list.map(v => `<div class="vcard"><div class="vc-mid"><b>${esc(v.name)}</b>${v.extra?` <span class="small muted">· ${esc(v.extra)}</span>`:''}<div class="small muted">${fmtDT(v.createdAt)}</div><div class="small" style="margin-top:4px">${(v.choices||[]).map((c,i)=>`${poll.style==='ranked'?(i+1)+'. ':'• '}${esc(byId[c]||T('removedChoice'))}`).join('<br>')}</div></div><button class="btn icon danger" data-dv="${esc(v.id)}">🗑</button></div>`).join('') || `<p class="muted center">${T('noVotes')}</p>`}</div>` : `<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>${T('time')}</th><th>${T('name')}</th>${poll.extraLabel?`<th>${esc(poll.extraLabel)}</th>`:''}<th>${T('choicesTh')}</th><th></th></tr></thead><tbody>
+      ${list.map(v => `<tr><td class="small muted" style="white-space:nowrap">${fmtDT(v.createdAt)}</td><td><b>${esc(v.name)}</b></td>${poll.extraLabel?`<td>${esc(v.extra)}</td>`:''}<td class="small">${(v.choices||[]).map((c,i)=>`${poll.style==='ranked'?(i+1)+'. ':''}${esc(byId[c]||T('removedChoice'))}`).join(poll.style==='ranked'?'<br>':', ')}</td><td><button class="btn icon danger" data-dv="${esc(v.id)}">🗑</button></td></tr>`).join('') || `<tr><td colspan="5" class="muted center">${T('noVotes')}</td></tr>`}
+      </tbody></table></div>`}`;
+    if (!$('#lvoters .card')) $('#lvoters').innerHTML = `<div class="card"></div>`;
+    const card = $('#lvoters .card'), hadFocus = document.activeElement?.id === 'vsearch';
+    card.innerHTML = html;
+    const s = $('#vsearch'); s.oninput = () => { search = s.value.toLowerCase().trim(); renderVoters(); };
+    if (hadFocus) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+    $('#csv').onclick = () => csvDownload(poll, votes);
+    card.onclick = async e => { const b = e.target.closest('[data-dv]'); if (!b) return; const v = votes.find(x => x.id === b.dataset.dv); if (await confirmBox(T('removeQ'), T('removeBody', {n: esc(v.name)}), T('remove'), true)) { await DB.deleteVote(id, v.id); toast(T('removedT')); } };
+  }
+  langHook = () => { if (!poll) return; rp.reset(); $('#lshare').innerHTML = ''; $('#lvoters').innerHTML = ''; renderTop(); renderStats(); renderShare(); renderVoters(); };
+  cleanup.push(DB.watchPoll(id, p => { if (!p) { app.innerHTML = `<div class="card">${T('notFound')}. <a href="#/admin">${T('back')}</a></div>`; return; } poll = p; if (!$('#ltop')) return; renderTop(); renderStats(); renderShare(); renderVoters(); }));
+  cleanup.push(DB.watchVotes(id, v => {
+    if (knownVotes) { const fresh = v.filter(x => !knownVotes.has(x.id)); if (fresh.length === 1) { toast('🗳️ ' + T('newVote', {n: esc(fresh[0].name)})); buzz(15); } }
+    knownVotes = new Set(v.map(x => x.id)); votes = v;
+    if (poll && $('#ltop')) { renderStats(); renderVoters(); }
+  }));
+  tickFns.push(() => { if (poll && pollState(poll) !== lastSt) { renderTop(); renderStats(); } });
+  cleanup.push(() => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+}
+
+/* ---------------- FINAL REPORT ---------------- */
+function viewReport(id){
+  let poll = null, votes = [], withVoters = localStorage.getItem('vs_rep_voters') !== '0';
+  app.innerHTML = `<div class="loading">${T('loading')}</div>`;
+  function render(){
+    charts.forEach(c => c.destroy()); charts = [];
+    const t = tally(poll, votes), st = pollState(poll), byId = Object.fromEntries(poll.candidates.map(c => [c.id, c.name]));
+    const times = votes.map(v => v.createdAt).filter(Boolean).sort((a, b) => a - b);
+    const w = t.winners[0];
+    const winTxt = !t.winners.length ? T('noVotesRecv') : t.winners.length === 1
+      ? `<div class="t">🏆 ${esc(w.name)}</div><div>${T('winnerWith', {v: w.votes, p: t.ranked ? ` · ${w.points} ${T('pointsW')}` : '', pct: w.pct})}</div>`
+      : `<div class="t">${T('tieFirst')}</div><div>${t.winners.map(x => esc(x.name)).join(' & ')} — ${w.votes} ${T('votesW')}${t.ranked?` · ${w.points} ${T('pointsW')}`:''} ${T('each')}</div>`;
+    const picks = (poll.minVotes && poll.minVotes > 1 ? poll.minVotes + '–' : T('pickUpTo', {n: ''})) + poll.maxVotes;
+    app.innerHTML = `<div class="scrollx no-print" style="margin-bottom:14px;justify-content:flex-end"><label class="chk btn"><input type="checkbox" id="wv" ${withVoters?'checked':''}> ${T('includeVoters')}</label><button class="btn" id="csv">${T('csv')}</button><button class="btn primary" id="prt">${T('print')}</button></div>
+    <div class="report card">
+      <div class="head"><div class="small muted" style="letter-spacing:.1em;font-weight:700">${st === 'closed' ? T('repFinal') : T('repProv')}</div><h1 style="font-size:26px;margin:4px 0">${esc(poll.title)}</h1>${poll.description?`<div class="muted">${esc(poll.description)}</div>`:''}</div>
+      ${st !== 'closed' ? `<div class="provisional">${T('provWarn', {s: stLabel(st).toLowerCase()})}</div>` : ''}
+      <div class="kv">
+        <div>${T('votingFor')}</div><div>${poll.type === 'people' ? T('peopleCands') : T('items')} (${poll.candidates.length} ${T('choicesW')})</div>
+        <div>${T('style')}</div><div>${poll.style === 'ranked' ? T('rankedDesc', {n: poll.maxVotes}) : T('equalDesc')}; ${T('picksPer', {p: picks})}</div>
+        <div>${T('kvPeriod')}</div><div>${fmtDT(poll.openAt)} → ${fmtDT(poll.closeAt)}</div>
+        <div>${T('status')}</div><div>${stLabel(st)}${poll.status === 'closed' ? T('closedByAdminP') : ''}</div>
+        <div>${T('kvFirstLast')}</div><div>${times.length ? fmtDT(times[0]) + ' / ' + fmtDT(times[times.length - 1]) : '—'}</div>
+        <div>${T('kvVoters')}</div><div><b>${t.voters}</b></div>
+        <div>${T('kvPicks')}</div><div>${t.selections}${t.voters ? ' ' + T('avg', {a: (t.selections / t.voters).toFixed(1)}) : ''}</div>
+        <div>${T('kvGen')}</div><div>${fmtDT(Date.now())}</div>
+      </div>
+      <h2 style="margin-top:22px">${T('result')}</h2>
+      <div class="winner">${winTxt}</div>
+      <div class="chartbox"><canvas id="repChart"></canvas></div>
+      ${rankTable(poll, t, {firstCol: true})}
+      ${times.length > 1 ? `<h2 style="margin-top:22px">${T('activity')}</h2><div class="chartbox" style="height:200px"><canvas id="actChart"></canvas></div>` : ''}
+      ${withVoters ? `<h2 style="margin-top:22px">${T('voterList', {n: votes.length})}</h2><div class="tablewrap"><table><thead><tr><th>${T('no')}</th><th>${T('name')}</th>${poll.extraLabel?`<th>${esc(poll.extraLabel)}</th>`:''}<th>${T('time')}</th><th>${T('choicesTh')}</th></tr></thead><tbody>
+        ${[...votes].sort((a, b) => a.createdAt - b.createdAt).map((v, i) => `<tr><td>${i+1}</td><td>${esc(v.name)}</td>${poll.extraLabel?`<td>${esc(v.extra)}</td>`:''}<td class="small">${fmtDT(v.createdAt)}</td><td class="small">${(v.choices||[]).map((c,j)=>`${poll.style==='ranked'?(j+1)+'. ':''}${esc(byId[c]||T('removedChoice'))}`).join(poll.style==='ranked'?'<br>':', ')}</td></tr>`).join('')}
+        </tbody></table></div>` : ''}
+      <div class="sign"><div>${T('prepared')}</div><div>${T('verified')}</div><div>${T('date')}</div></div>
+    </div>`;
+    makeBar($('#repChart'), poll, t, false);
+    if (times.length > 1 && window.Chart) {
+      const span = times[times.length - 1] - times[0], step = span <= 2 * 86400e3 ? 3600e3 : 86400e3;
+      const start = Math.floor(times[0] / step) * step, n = Math.floor((times[times.length - 1] - start) / step) + 1, buckets = Array(Math.min(n, 200)).fill(0);
+      times.forEach(x => { const b = Math.min(buckets.length - 1, Math.floor((x - start) / step)); buckets[b]++; });
+      const labels = buckets.map((_, i) => new Date(start + i * step).toLocaleString(locale(), step < 86400e3 ? {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'} : {day:'2-digit', month:'short'}));
+      const c = chartColors();
+      charts.push(new Chart($('#actChart'), {type: 'bar', data: {labels, datasets: [{data: buckets, backgroundColor: '#14b8a6', borderRadius: 4}]}, options: {animation: false, responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: x => ` ${x.raw} ${T('votesW')}`}}}, scales: {y: {beginAtZero: true, ticks: {precision: 0, color: c.muted}, grid: {color: c.line}}, x: {ticks: {color: c.muted, maxRotation: 0, autoSkip: true}, grid: {display: false}}}}}));
+    }
+    $('#wv').onchange = e => { withVoters = e.target.checked; localStorage.setItem('vs_rep_voters', withVoters ? '1' : '0'); render(); };
+    $('#csv').onclick = () => csvDownload(poll, votes);
+    $('#prt').onclick = () => window.print();
+  }
+  const loaded = {p: false, v: false};
+  langHook = () => { if (loaded.p && loaded.v && poll) render(); };
+  cleanup.push(DB.watchPoll(id, p => { if (!p) { app.innerHTML = `<div class="card">${T('notFound')}. <a href="#/admin">${T('back')}</a></div>`; return; } poll = p; loaded.p = true; if (loaded.v) render(); }));
+  cleanup.push(DB.watchVotes(id, v => { votes = v; loaded.v = true; if (loaded.p && poll) render(); }));
+}
+
+/* ---------------- start ---------------- */
+async function start(){
+  applyTheme(); applyLang();
+  try { DB = FIREBASE_CONFIG.apiKey ? await FirebaseDB(FIREBASE_CONFIG) : DemoDB(); }
+  catch (e) { console.error(e); DB = DemoDB(); setTimeout(() => toast(T('fbFail')), 500); }
+  applyLang();
+  let firstAuth = true;
+  DB.onAuth(u => {
+    const was = state.user?.email;
+    state.user = u; state.authReady = true;
+    if (firstAuth) { firstAuth = false; route(); return; }
+    if (was !== u?.email && ['admin', 'edit', 'live', 'report', ''].includes(curPage())) route();
+  });
+  window.addEventListener('hashchange', route);
+}
+start();
+</script>
+</body>
+</html>
