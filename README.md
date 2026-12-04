@@ -100,6 +100,8 @@ polls/{pollId}/votes/{voteId}   (voteId = "v_" + name|extra in lowercase)
 - Firestore free tier: 50k reads and 20k writes per day. That is enough for school-size votes, but a projector showing live results for hours adds reads.
 
 ## Change log
+- **2026-12-04 (v5.4)**: Fun **waiting lobby** when no voting is shown: tap-the-panda with speech bubbles (confetti every 10 taps), floating emojis, live clock and date, rotating tips (EN/BM), a **Get ready** name box (auto-filled when voting starts) and a 30-second **Catch the bamboo** mini-game with best score. When you switch a voting on, waiting phones jump in with confetti, a chime and vibration.
+- **2026-12-04 (v5.3)**: **Votes per phone/device** setting (1, 2, 3, 5, 10 or Unlimited; default **2**). After voting, a "➕ Vote for another person" button lets the next person use the same phone with their own name. Each name can still vote only once. Shows "This phone has used X of Y votes".
 - **2026-12-04 (v5.2)**: If Firebase cannot load, the app now shows an error with a Retry button instead of silently falling back to demo mode. The version and mode (Live/Demo) are shown at the bottom of the ☰ menu.
 - **2026-12-04 (v5.1)**: Connected to Firebase project **pandavote** (live mode, demo mode off).
 - **2026-12-03 (v5)**: **Show to voters** switch (voters only see the votings you switch on; one voting = straight in; none = waiting screen). Voter flow is now 3 steps: Name → Choose (picks tray, ⓘ details, search) → Confirm (reorder). Admin tabs Shown, All, History, with winner summaries and history CSV export. "My voting history" on each phone. Better phone layout. **Firestore rules updated: publish them again.** Demo data reset (demo key vs_demo_v2).

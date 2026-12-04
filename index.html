@@ -174,6 +174,25 @@ input.bigname{font-size:19px;font-weight:700;text-align:center;padding:14px}
 .rv .ordb{min-width:46px;height:30px;border-radius:99px;background:var(--accent);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .showrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft);margin-top:12px;cursor:pointer;font-weight:700;font-size:14px;user-select:none}
 @media(max-width:380px){#appname{font-size:15px}.bar{gap:6px;padding-left:8px;padding-right:8px}.seg button{padding:6px 9px}h1{font-size:20px}.card{padding:15px}}
+/* waiting lobby */
+.lobby{position:relative;overflow:hidden;padding:58px 16px 20px}
+.lobby .bub{position:absolute;bottom:-40px;animation:rise linear infinite;opacity:.55;pointer-events:none}
+@keyframes rise{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-520px) rotate(200deg);opacity:0}}
+.lobby-inner{position:relative;z-index:1}
+.lobby-panda{position:relative;display:inline-block;cursor:pointer;-webkit-user-select:none;user-select:none}
+.lobby-panda img{width:150px;max-width:46vw;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))}
+.lobby-panda img.boing{animation:boing .55s cubic-bezier(.3,1.8,.5,1)}
+@keyframes boing{30%{transform:scale(1.15,.85) translateY(6px)}60%{transform:scale(.9,1.12) translateY(-18px)}}
+.speech{position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%);background:#fff;color:#1d1f2c;font-weight:700;font-size:14px;padding:8px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2);animation:popIn .3s cubic-bezier(.2,1.6,.4,1);z-index:2}
+.speech:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.lclock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;margin-top:12px;line-height:1.1}
+.dotsload.light i{background:#fff}
+.tipcard{border-left:5px solid var(--accent)}
+.tiptext{margin-top:6px;min-height:44px;transition:opacity .25s}
+.tiptext.fadeout{opacity:0}
+.tipdots{display:flex;gap:5px;margin-top:8px}.tipdots i{width:6px;height:6px;border-radius:9px;background:var(--line);transition:.3s}.tipdots i.on{width:18px;background:var(--accent)}
+.gamebox{min-height:120px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(180deg,var(--soft),transparent);overflow:hidden}
+.gamebox canvas{display:block}
 /* toast, modal, sheet */
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d1f2c;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translateX(-50%)}
@@ -250,7 +269,7 @@ const FIREBASE_CONFIG = {
   appId: "1:576889030335:web:d431fa8ba7adb8bcdaa80a",
   measurementId: "G-F019HJ2EGQ"
 };
-const APP_VERSION = "v5.2";
+const APP_VERSION = "v5.4";
 const ADMIN_EMAILS = ["za147037@gmail.com", "zulfa37z@gmail.com"];
 
 /* ---------------- language ---------------- */
@@ -399,7 +418,8 @@ Object.assign(DICT.en, {
   clearHistory:'Clear history', clearQ:'Clear your voting history on this device?', votedAs:'Voted as {n}',
   showToVotersHelp:'Only votings switched on here are shown to voters. If only one is on, voters go straight into it.',
   savedHidden:'Saved — switch on "Show to voters" when you want it live.', csvType:'Type', csvOpened:'Opened', csvClosed:'Closed', csvWinner:'Winner', csvWinVotes:'Winner votes / points',
-  dupDone:'Duplicated (hidden from voters)'
+  dupDone:'Duplicated (hidden from voters)',
+  deviceLimit:'Votes allowed per phone/device', unlimited:'Unlimited', deviceUsed:'This phone has used {u} of {l} votes.', deviceUsedU:'This phone has cast {u} vote(s).', voteAnother:'Vote for another person', deviceFull:'This phone has reached its vote limit.', deviceHelp:'e.g. 2 = two people can vote using the same phone (each with their own name).'
 });
 Object.assign(DICT.ms, {
   showVoters:'Papar kepada pengundi', shownT:'Kini dipaparkan kepada pengundi', hiddenT:'Disembunyikan daripada pengundi', tab_shown:'Dipaparkan', tab_all:'Semua', tab_history:'Sejarah',
@@ -413,7 +433,8 @@ Object.assign(DICT.ms, {
   clearHistory:'Padam sejarah', clearQ:'Padam sejarah undian pada peranti ini?', votedAs:'Mengundi sebagai {n}',
   showToVotersHelp:'Hanya undian yang dihidupkan di sini dipaparkan kepada pengundi. Jika hanya satu, pengundi terus masuk ke undian itu.',
   savedHidden:'Disimpan — hidupkan "Papar kepada pengundi" apabila mahu dipaparkan.', csvType:'Jenis', csvOpened:'Dibuka', csvClosed:'Ditutup', csvWinner:'Pemenang', csvWinVotes:'Undi / mata pemenang',
-  dupDone:'Disalin (disembunyikan daripada pengundi)'
+  dupDone:'Disalin (disembunyikan daripada pengundi)',
+  deviceLimit:'Undian dibenarkan setiap telefon/peranti', unlimited:'Tanpa had', deviceUsed:'Telefon ini telah guna {u} daripada {l} undian.', deviceUsedU:'Telefon ini telah membuat {u} undian.', voteAnother:'Undi untuk orang lain', deviceFull:'Telefon ini telah mencapai had undian.', deviceHelp:'cth. 2 = dua orang boleh mengundi menggunakan telefon yang sama (dengan nama masing-masing).'
 });
 let lang = localStorage.getItem('vs_lang') || ((navigator.language || '').toLowerCase().startsWith('ms') ? 'ms' : 'en');
 function T(k, v = {}){ const s = DICT[lang]?.[k] ?? DICT.en[k] ?? k; return s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); }
@@ -654,9 +675,9 @@ function DemoDB(){
 function seed(){
   const now = Date.now(), H = 3600e3, D = 24 * H;
   const mk = (names, descs) => names.map((n, i) => ({id: 'c' + (i + 1), name: n, desc: descs?.[i] || '', photo: ''}));
-  const p1 = {id:'demo-deco', title:'Best Class Decoration 2026', description:'Vote for your favourite class decoration. Choose up to 3 in order of preference.', type:'item', style:'ranked', maxVotes:3, minVotes:1, openAt:now-3*H, closeAt:now+2*D, status:'auto', live:true, showResults:'after_vote', extraLabel:'Class', extraRequired:false, oneVotePerDevice:true, createdAt:now,
+  const p1 = {id:'demo-deco', title:'Best Class Decoration 2026', description:'Vote for your favourite class decoration. Choose up to 3 in order of preference.', type:'item', style:'ranked', maxVotes:3, minVotes:1, openAt:now-3*H, closeAt:now+2*D, status:'auto', live:true, showResults:'after_vote', extraLabel:'Class', extraRequired:false, deviceLimit:2, createdAt:now,
     candidates: mk(['Year 7 Amanah','Year 8 Bestari','Year 9 Cemerlang','Year 10 Dedikasi','Year 11 Ehsan'], ['Ocean theme','Space theme','Rainforest','Kampong Ayer','Recycled art'])};
-  const p2 = {id:'demo-staff', title:'Staff of the Year', description:'Choose 2 staff who inspired you this year.', type:'people', style:'equal', maxVotes:2, minVotes:1, openAt:now-6*D, closeAt:now-2*H, status:'auto', live:false, showResults:'after_close', extraLabel:'Staff ID', extraRequired:false, oneVotePerDevice:true, createdAt:now-6*D,
+  const p2 = {id:'demo-staff', title:'Staff of the Year', description:'Choose 2 staff who inspired you this year.', type:'people', style:'equal', maxVotes:2, minVotes:1, openAt:now-6*D, closeAt:now-2*H, status:'auto', live:false, showResults:'after_close', extraLabel:'Staff ID', extraRequired:false, deviceLimit:2, createdAt:now-6*D,
     candidates: mk(['Aisyah Rahman','Hafiz Omar','Nurul Huda','Daniel Lim'], ['Science','Mathematics','Languages','ICT'])};
   const voters = ['Ahmad','Siti','Faris','Nadia','Irfan','Amira','Haziq','Aqilah','Zikri','Balqis','Hakim','Liyana','Rizal','Syafiq'];
   const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7);
@@ -668,7 +689,7 @@ function seed(){
     votes['demo-deco'][voteDocId(n, '')] = {name:n, nameKey:voteDocId(n,''), extra:'', choices:[w1, ...rest], deviceId:'seed', createdAt: now - 3*H + i * 11 * 60e3};
     votes['demo-staff'][voteDocId(n, '')] = {name:n, nameKey:voteDocId(n,''), extra:'', choices: i % 3 ? ['c1', pickN(['c2','c3','c4'],1)[0]] : pickN(['c2','c3','c4'], 2), deviceId:'seed', createdAt: now - 6*D + i * 7 * H};
   });
-  const p3 = {id:'demo-food', title:'Best Canteen Food 2025', description:'Choose your favourite canteen food.', type:'item', style:'equal', maxVotes:1, minVotes:1, openAt:now-40*D, closeAt:now-38*D, status:'auto', live:false, showResults:'after_close', extraLabel:'', extraRequired:false, oneVotePerDevice:true, createdAt:now-41*D,
+  const p3 = {id:'demo-food', title:'Best Canteen Food 2025', description:'Choose your favourite canteen food.', type:'item', style:'equal', maxVotes:1, minVotes:1, openAt:now-40*D, closeAt:now-38*D, status:'auto', live:false, showResults:'after_close', extraLabel:'', extraRequired:false, deviceLimit:2, createdAt:now-41*D,
     candidates: mk(['Nasi Katok','Mee Goreng','Ambuyat','Roti Kahwin'])};
   votes['demo-food'] = {};
   voters.forEach((n, i) => { votes['demo-food'][voteDocId(n, '')] = {name:n, nameKey:voteDocId(n,''), extra:'', choices:[['c1','c1','c2','c1','c3','c4','c1','c2'][i % 8]], deviceId:'seed', createdAt: now - 40*D + i * 3 * H}; });
@@ -717,6 +738,9 @@ const state = {user: null, authReady: false};
 let cleanup = [], tickFns = [], langHook = null, backHook = null;
 function clearView(){ cleanup.forEach(f => { try { f(); } catch {} }); cleanup = []; charts.forEach(c => c.destroy()); charts = []; tickFns = []; langHook = null; backHook = null; closeModal(); }
 function paintCountdowns(){
+  const nowD = new Date();
+  $$('[data-clock]').forEach(el => el.textContent = nowD.toLocaleTimeString(locale(), {hour:'2-digit', minute:'2-digit', second:'2-digit'}));
+  $$('[data-date]').forEach(el => el.textContent = nowD.toLocaleDateString(locale(), {weekday:'long', day:'numeric', month:'long', year:'numeric'}));
   $$('[data-until]').forEach(el => el.textContent = fmtDur(+el.dataset.until - Date.now()));
   $$('[data-tiles]').forEach(el => {
     const s = Math.floor(Math.max(0, +el.dataset.tiles - Date.now()) / 1000);
@@ -812,11 +836,121 @@ function route(){
   viewHome();
 }
 
+/* ---------------- WAITING LOBBY ---------------- */
+const LOBBY_TXT = {
+  en: {
+    tips: ['When voting opens, this screen switches automatically — no need to refresh.', 'Type your name below now, and voting will take just a few taps.', 'In ranked voting, your 1st choice gets the most points.', 'Tap ⓘ on a choice to see a bigger photo and details.', 'See your past votes in ☰ → My voting history.', 'Tap the panda for a surprise! 🐼'],
+    panda: ['Almost time! 🎉', 'Get your finger ready ☝️', 'I love bamboo 🎋', 'Who will win? 🤔', 'Vote wisely! 🗳️', 'Hehe, that tickles! 😆', 'Play the game while we wait! 🎮', 'Boo! 👻'],
+    ready: 'Get ready', readyS: 'Enter your name now — it will be filled in for you when voting starts.', readyOk: '✅ Ready, {n}! Your name will be filled in automatically.', saveName: 'Save',
+    tip: '💡 Did you know?', game: '🎮 Catch the bamboo', gameS: 'Tap 🎋 = +1, ⭐ = +5, avoid 🌶️ = −3. You have 30 seconds!', play: '▶ Play', again: '↻ Play again', best: 'Best', score: 'Your score', newBest: '🏆 New best score!',
+    taps: 'Panda taps: {n}', nowOpen: '🎉 Voting is open!'
+  },
+  ms: {
+    tips: ['Apabila undian dibuka, skrin ini bertukar secara automatik — tidak perlu muat semula.', 'Taip nama anda di bawah sekarang, dan mengundi hanya perlu beberapa ketikan.', 'Dalam undian berperingkat, pilihan pertama anda mendapat mata tertinggi.', 'Ketik ⓘ pada pilihan untuk melihat foto lebih besar dan butiran.', 'Lihat undian lepas anda di ☰ → Sejarah undian saya.', 'Ketik panda untuk kejutan! 🐼'],
+    panda: ['Hampir tiba masanya! 🎉', 'Sediakan jari anda ☝️', 'Saya suka buluh 🎋', 'Siapa akan menang? 🤔', 'Undi dengan bijak! 🗳️', 'Hehe, geli! 😆', 'Main permainan sementara menunggu! 🎮', 'Boo! 👻'],
+    ready: 'Bersedia', readyS: 'Masukkan nama anda sekarang — ia akan diisi secara automatik apabila undian bermula.', readyOk: '✅ Sedia, {n}! Nama anda akan diisi secara automatik.', saveName: 'Simpan',
+    tip: '💡 Tahukah anda?', game: '🎮 Tangkap buluh', gameS: 'Ketik 🎋 = +1, ⭐ = +5, elak 🌶️ = −3. Anda ada 30 saat!', play: '▶ Main', again: '↻ Main lagi', best: 'Terbaik', score: 'Markah anda', newBest: '🏆 Markah terbaik baharu!',
+    taps: 'Ketikan panda: {n}', nowOpen: '🎉 Undian dibuka!'
+  }
+};
+const LT = (k, v = {}) => { const s = (LOBBY_TXT[lang] || LOBBY_TXT.en)[k] ?? LOBBY_TXT.en[k]; return typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '') : s; };
+function chime(){
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [523, 659, 784, 1047].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination); const t = ac.currentTime + i * .12; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.start(t); o.stop(t + .4); }); setTimeout(() => ac.close(), 1200); } catch {}
+}
+function lobbyHTML(){
+  const me = (() => { try { return JSON.parse(localStorage.getItem('vs_me')) || {}; } catch { return {}; } })();
+  const emo = ['🗳️','🎋','⭐','✨','🐼','🎉','💚','🏆'];
+  const bubbles = Array.from({length: 14}, (_, i) => `<span class="bub" style="left:${(i * 7.3 + 3) % 96}%;animation-duration:${7 + (i * 1.7) % 6}s;animation-delay:-${(i * 1.3) % 8}s;font-size:${16 + (i * 5) % 14}px">${emo[i % emo.length]}</span>`).join('');
+  const best = +localStorage.getItem('vs_game_best') || 0;
+  return `<div class="card hero lobby center">${bubbles}
+      <div class="lobby-inner"><div class="lobby-panda" id="lpanda"><div class="speech hidden" id="lspeech"></div><img src="logo.png" alt="PandaVote" class="wait-panda"></div>
+      <h2 style="margin:10px 0 4px">${T('waitT')}</h2><div class="muted small">${T('waitS')}</div>
+      <div class="lclock" data-clock></div><div class="small muted" data-date></div>
+      <div class="dotsload light"><i></i><i></i><i></i></div><div class="small muted" id="ltaps" style="margin-top:6px"></div></div></div>
+    <div class="card tipcard"><b class="small">${LT('tip')}</b><div id="ltip" class="tiptext">${esc(LT('tips')[0])}</div><div class="tipdots" id="ltipdots">${LT('tips').map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
+    <div class="card"><h3>✋ ${LT('ready')}</h3><p class="small muted" style="margin-top:0">${LT('readyS')}</p>
+      <div class="row" style="flex-wrap:nowrap"><input id="lname" maxlength="80" autocomplete="name" placeholder="${T('namePh')}" value="${esc(me.name || '')}" style="flex:1"><button class="btn primary" id="lsave">${LT('saveName')}</button></div>
+      <div class="small" id="lready" style="margin-top:8px;color:var(--ok);font-weight:600">${me.name ? LT('readyOk', {n: esc(me.name)}) : ''}</div></div>
+    <div class="card"><div class="row between"><h3 style="margin:0">${LT('game')}</h3><span class="badge">🏆 ${LT('best')}: <b id="gbest">${best}</b></span></div>
+      <p class="small muted">${LT('gameS')}</p><div class="gamebox" id="gamebox"><button class="btn primary big" id="gplay">${LT('play')}</button></div></div>
+    <div id="installSlot"></div>`;
+}
+function bindLobby(){
+  let stopGame = null, tipI = 0, tipT = 0, taps = 0, speechT = null;
+  // panda
+  $('#lpanda').onclick = () => {
+    taps++; buzz(12);
+    const img = $('#lpanda img'); img.classList.remove('boing'); void img.offsetWidth; img.classList.add('boing');
+    const sp = $('#lspeech'), list = LT('panda'); sp.textContent = list[Math.floor(Math.random() * list.length)]; sp.classList.remove('hidden');
+    clearTimeout(speechT); speechT = setTimeout(() => sp.classList.add('hidden'), 1800);
+    $('#ltaps').textContent = LT('taps', {n: taps});
+    if (taps % 10 === 0) { confetti(); buzz([20, 40, 20]); }
+  };
+  // name
+  const save = () => { const n = $('#lname').value.trim().replace(/\s+/g, ' '); if (n.length < 2) { buzz([30, 40, 30]); return toast(T('enterName')); }
+    const me = (() => { try { return JSON.parse(localStorage.getItem('vs_me')) || {}; } catch { return {}; } })();
+    localStorage.setItem('vs_me', JSON.stringify({...me, name: n})); $('#lready').innerHTML = LT('readyOk', {n: esc(n)}); buzz(10); $('#lname').blur(); };
+  $('#lsave').onclick = save; $('#lname').onkeydown = e => { if (e.key === 'Enter') save(); };
+  // tips rotation
+  const tick = () => {
+    if (++tipT % 6) return;
+    const tips = LT('tips'); tipI = (tipI + 1) % tips.length; const el = $('#ltip'); if (!el) return;
+    el.classList.add('fadeout'); setTimeout(() => { el.textContent = tips[tipI]; el.classList.remove('fadeout'); $$('#ltipdots i').forEach((d, i) => d.classList.toggle('on', i === tipI)); }, 250);
+  };
+  tickFns.push(tick);
+  // game
+  const box = $('#gamebox');
+  const play = () => { buzz(8); if (stopGame) stopGame(); stopGame = startGame(box, play); };
+  $('#gplay').onclick = play;
+  paintCountdowns();
+  return () => { if (stopGame) stopGame(); tickFns = tickFns.filter(f => f !== tick); clearTimeout(speechT); };
+}
+function startGame(box, replay){
+  box.innerHTML = ''; const cv = document.createElement('canvas'); box.appendChild(cv);
+  const dpr = devicePixelRatio || 1, W = box.clientWidth, H = 330;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.touchAction = 'none';
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const col = chartColors(), DUR = 30000;
+  let items = [], pops = [], score = 0, stopped = false, spawn = 0;
+  const t0 = performance.now(); let last = t0;
+  const add = el => { const r = Math.random(); items.push({x: 24 + Math.random() * (W - 48), y: -24, v: (95 + Math.random() * 90) * (1 + el / DUR * 1.2), e: r < .18 ? '🌶️' : r < .27 ? '⭐' : '🎋', w: Math.sin(Math.random() * 6) * 30}); };
+  cv.addEventListener('pointerdown', e => {
+    const b = cv.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+    for (let i = items.length - 1; i >= 0; i--) { const it = items[i];
+      if (Math.hypot(px - it.x, py - it.y) < 34) { const pts = it.e === '🌶️' ? -3 : it.e === '⭐' ? 5 : 1; score = Math.max(0, score + pts); pops.push({x: it.x, y: it.y, t: 0, txt: (pts > 0 ? '+' : '') + pts}); items.splice(i, 1); buzz(pts > 0 ? 8 : [25, 30, 25]); return; } }
+  });
+  function frame(now){
+    if (stopped || !cv.isConnected) return;
+    const dt = Math.min(.05, (now - last) / 1000), el = now - t0, left = DUR - el; last = now;
+    if (left <= 0) return end();
+    spawn -= dt; if (spawn <= 0) { add(el); spawn = Math.max(.22, .7 - el / DUR * .45); }
+    items.forEach(it => { it.y += it.v * dt; it.x += Math.sin(it.y / 40) * it.w * dt; }); items = items.filter(it => it.y < H + 30);
+    ctx.clearRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '34px serif';
+    items.forEach(it => ctx.fillText(it.e, it.x, it.y));
+    pops.forEach(p => { p.t += dt; ctx.globalAlpha = Math.max(0, 1 - p.t); ctx.font = 'bold 20px system-ui'; ctx.fillStyle = p.txt.startsWith('-') ? '#ef4444' : '#0d9488'; ctx.fillText(p.txt, p.x, p.y - p.t * 50); ctx.globalAlpha = 1; });
+    pops = pops.filter(p => p.t < 1);
+    ctx.fillStyle = col.text; ctx.font = 'bold 17px system-ui'; ctx.textAlign = 'left'; ctx.fillText('🎋 ' + score, 10, 18); ctx.textAlign = 'right'; ctx.fillText('⏱ ' + Math.ceil(left / 1000) + 's', W - 10, 18);
+    ctx.fillStyle = col.line; ctx.fillRect(0, H - 5, W, 5); ctx.fillStyle = '#14b8a6'; ctx.fillRect(0, H - 5, W * (left / DUR), 5);
+    requestAnimationFrame(frame);
+  }
+  function end(){
+    const best = +localStorage.getItem('vs_game_best') || 0, nb = score > best;
+    if (nb) { localStorage.setItem('vs_game_best', score); const g = $('#gbest'); if (g) g.textContent = score; confetti(); }
+    buzz([20, 60, 40]);
+    box.innerHTML = `<div class="center" style="padding:20px 0"><div style="font-size:46px">🐼🎋</div><div class="muted small">${LT('score')}</div><div style="font-size:44px;font-weight:800;color:var(--accent)">${score}</div>${nb ? `<div style="font-weight:700">${LT('newBest')}</div>` : `<div class="small muted">${LT('best')}: ${Math.max(best, score)}</div>`}<button class="btn primary big" id="gagain" style="margin-top:14px">${LT('again')}</button></div>`;
+    $('#gagain').onclick = replay;
+  }
+  requestAnimationFrame(frame);
+  return () => { stopped = true; };
+}
+
 /* ---------------- VOTER HUB (home) ---------------- */
+const devLimit = p => (p.deviceLimit ?? 2);
 const ORDER = {open: 0, upcoming: 1, closed: 2, draft: 3};
 const liveFor = polls => (polls || []).filter(p => p.live && p.status !== 'draft').sort((a, b) => ORDER[pollState(a)] - ORDER[pollState(b)] || b.openAt - a.openAt);
 function viewHome(){
-  let polls = null, mode = null, dispose = null;
+  let polls = null, mode = null, dispose = null, wasWaiting = false;
   function render(){
     const L = liveFor(polls);
     const key = L.length === 1 ? 'one:' + L[0].id : L.length ? 'many:' + L.map(p => p.id + pollState(p) + p.title).join('|') : 'none';
@@ -826,10 +960,8 @@ function viewHome(){
     langHook = () => { mode = null; render(); }; backHook = null;
     $('#backBtn').classList.add('hidden');
     if (L.length === 1) { dispose = mountVote(L[0].id, {embedded: true}); return; }
-    if (!L.length) {
-      app.innerHTML = `<div class="card center" style="padding:30px 18px"><img src="logo.png" class="wait-panda" alt="PandaVote"><h2 style="margin-top:12px">${T('waitT')}</h2><p class="muted">${T('waitS')}</p><div class="dotsload"><i></i><i></i><i></i></div></div><div id="installSlot"></div>`;
-      renderInstallSlot(); return;
-    }
+    if (!L.length) { app.innerHTML = lobbyHTML(); renderInstallSlot(); dispose = bindLobby(); wasWaiting = true; return; }
+    if (wasWaiting) { wasWaiting = false; setTimeout(() => { confetti(); chime(); buzz([30, 60, 30, 60, 80]); toast(LT('nowOpen')); }, 150); }
     app.innerHTML = `<div class="card hero hero-home"><img src="logo.png" alt="PandaVote"><div style="position:relative;z-index:1"><h1 style="margin-bottom:2px">${T('appName')}</h1><div class="muted">${T('chooseVoting')}</div></div></div><div id="installSlot"></div><div id="list" class="grid"></div>`;
     renderInstallSlot();
     $('#list').innerHTML = L.map(p => { const st = pollState(p); const col = st === 'open' ? '#16a34a' : st === 'upcoming' ? '#d97706' : '#9ca3af';
@@ -859,7 +991,8 @@ function mountVote(id, {embedded = false} = {}){
   const subs = [];
   let poll, votes = [], votesLoaded = false, lastSt = null, search = '';
   const me = (() => { try { return JSON.parse(localStorage.getItem('vs_me')) || {}; } catch { return {}; } })();
-  const vs = {step: 'name', name: me.name || '', extra: me.extra || '', picks: []};
+  const vs = {step: 'name', name: me.name || '', extra: me.extra || '', picks: [], another: false};
+  const myVotes = () => votes.filter(v => v.deviceId === deviceId);
   const KEY = 'vs_voted_' + id;
   const getMine = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   const isAdmin = () => !!state.user?.isAdmin;
@@ -879,8 +1012,13 @@ function mountVote(id, {embedded = false} = {}){
     paintCountdowns();
   }
   function doneHTML(mine){
+    const used = myVotes().length, lim = devLimit(poll), canMore = pollState(poll) === 'open' && (!lim || used < lim);
+    const usedTxt = votesLoaded && used ? `<p class="small muted" style="margin:10px 0 0">${lim ? T('deviceUsed', {u: used, l: lim}) : T('deviceUsedU', {u: used})}${lim && used >= lim ? '<br>' + T('deviceFull') : ''}</p>` : '';
+    return doneCore(mine) .replace('<!--extra-->', usedTxt + (canMore ? `<button class="btn primary big wide" id="vanother" style="margin-top:12px">➕ ${T('voteAnother')}</button>` : ''));
+  }
+  function doneCore(mine){
     const names = (mine.choices || []).map((cid, i) => { const c = cand(cid); return c ? `<div class="chip">${avatar({...c, idx: cidx(c)}, poll, 26)}${poll.style==='ranked'?`<b>${ord(i)}</b>`:''} ${esc(c.name)}</div>` : ''; }).join('');
-    return `<div class="card center"><div class="bigicon done-anim">✅</div><h2>${T('thanks', {n: mine.name ? ', ' + esc(mine.name) : ''})}</h2><p class="muted">${T('recorded')}</p><div>${names}</div><a class="btn" href="#/myvotes" style="margin-top:14px">📜 ${T('myHistory')}</a></div>`;
+    return `<div class="card center"><div class="bigicon done-anim">✅</div><h2>${T('thanks', {n: mine.name ? ', ' + esc(mine.name) : ''})}</h2><p class="muted">${T('recorded')}</p><div>${names}</div><!--extra--><a class="btn" href="#/myvotes" style="margin-top:12px">📜 ${T('myHistory')}</a></div>`;
   }
   function renderMain(){
     renderTop(); updateBack();
@@ -890,7 +1028,12 @@ function mountVote(id, {embedded = false} = {}){
     const m = $('#vmain');
     if (st === 'draft') { m.innerHTML = `<div class="card center muted">${T('notPublished')}</div>`; return; }
     if (st === 'upcoming') { m.innerHTML = `<div class="card center"><img src="logo.png" class="wait-panda" alt=""><div class="muted" style="margin-top:8px">${T('opensInBig')}</div><div class="tiles" data-tiles="${poll.openAt}"></div><div class="small muted" style="margin-top:8px">${T('autoOpen', {d: fmtDT(poll.openAt)})}</div></div>`; paintCountdowns(); return; }
-    if (vs.step === 'done' || (mine && poll.oneVotePerDevice !== false)) { m.innerHTML = doneHTML(mine || {name: vs.name, choices: vs.picks}); return; }
+    const used = myVotes().length, lim = devLimit(poll);
+    if (vs.step === 'done' || (vs.step === 'name' && used > 0 && (!vs.another || (lim && used >= lim)))) {
+      m.innerHTML = doneHTML(mine || {name: vs.name, choices: vs.picks});
+      const va = $('#vanother'); if (va) va.onclick = () => { buzz(8); vs.step = 'name'; vs.name = ''; vs.extra = ''; vs.picks = []; vs.another = true; renderMain(); window.scrollTo({top: 0, behavior: 'smooth'}); };
+      return;
+    }
     if (st === 'closed') { m.innerHTML = `<div class="card center"><div class="bigicon">🔒</div><h2>${T('closedTitle')}</h2><p class="muted small">${poll.status==='closed'?T('closedByOrg'):T('closedOnD',{d:fmtDT(poll.closeAt)})}</p></div>`; return; }
     if (vs.step === 'name') return renderName(m);
     if (vs.step === 'pick') return renderPick(m);
@@ -908,6 +1051,7 @@ function mountVote(id, {embedded = false} = {}){
       if (vs.name.length < 2) { buzz([30, 40, 30]); $('#vname').focus(); return toast(T('enterName')); }
       if (poll.extraLabel && poll.extraRequired && !vs.extra) { buzz([30, 40, 30]); return toast(T('fillX', {x: esc(poll.extraLabel)})); }
       if (votes.find(v => v.id === voteDocId(vs.name, vs.extra))) { buzz([30, 40, 30]); return toast(T('alreadyVoted')); }
+      if (devLimit(poll) && myVotes().length >= devLimit(poll)) { buzz([30, 40, 30]); renderMain(); return toast(T('deviceFull')); }
       localStorage.setItem('vs_me', JSON.stringify({name: vs.name, extra: vs.extra}));
       buzz(8); vs.step = 'pick'; renderMain(); window.scrollTo({top: 0, behavior: 'smooth'});
     };
@@ -981,7 +1125,7 @@ function mountVote(id, {embedded = false} = {}){
       localStorage.setItem(KEY, JSON.stringify({id: vid, name: vs.name, choices: vs.picks, at: Date.now()}));
       const h = getHistory(); h.unshift({pollId: id, title: poll.title, at: Date.now(), name: vs.name, extra: vs.extra, style: poll.style, choices: vs.picks.map(cid => cand(cid)?.name || '')});
       localStorage.setItem('vs_history', JSON.stringify(h.slice(0, 200)));
-      vs.step = 'done'; renderMain(); renderResults(); window.scrollTo({top: 0, behavior: 'smooth'});
+      vs.step = 'done'; vs.another = false; renderMain(); renderResults(); window.scrollTo({top: 0, behavior: 'smooth'});
       buzz([20, 60, 40]); confetti(); toast(T('submitted'));
     } catch (e) {
       buzz([30, 40, 30]);
@@ -992,7 +1136,7 @@ function mountVote(id, {embedded = false} = {}){
     }
   }
   function renderResults(){
-    const st = pollState(poll), voted = !!getMine() || vs.step === 'done';
+    const st = pollState(poll), voted = !!getMine() || myVotes().length > 0 || vs.step === 'done';
     const can = isAdmin() || (poll.showResults === 'after_vote' && (voted || st === 'closed')) || (poll.showResults === 'after_close' && st === 'closed');
     if (!can || st === 'draft' || st === 'upcoming' || (st === 'open' && ['pick', 'review'].includes(vs.step) && !isAdmin())) {
       rp.reset();
@@ -1016,7 +1160,7 @@ function mountVote(id, {embedded = false} = {}){
   subs.push(DB.watchVotes(id, v => {
     votes = v; const firstLoad = !votesLoaded; votesLoaded = true;
     if (!poll || !$('#vtop')) return;
-    if (firstLoad && getMine()) renderMain();
+    if (firstLoad && vs.step === 'name') renderMain();
     renderResults();
   }));
   // step changes may hide/show results
@@ -1110,7 +1254,7 @@ function viewEdit(id){
   const isNew = id === 'new', now = Date.now();
   const opt = (v, cur, label) => `<option value="${v}" ${String(v)===String(cur)?'selected':''}>${label}</option>`;
   let p = null, voteCount = 0;
-  if (isNew) { p = {id: uid(), title:'', description:'', type:'item', style:'equal', maxVotes:3, minVotes:1, openAt: roundMin(now), closeAt: roundMin(now) + 24*3600e3, status:'auto', live:false, showResults:'after_vote', extraLabel:'', extraRequired:false, oneVotePerDevice:true, candidates:[{id:uid(),name:'',desc:'',photo:''},{id:uid(),name:'',desc:'',photo:''}], createdAt: now}; render(); }
+  if (isNew) { p = {id: uid(), title:'', description:'', type:'item', style:'equal', maxVotes:3, minVotes:1, openAt: roundMin(now), closeAt: roundMin(now) + 24*3600e3, status:'auto', live:false, showResults:'after_vote', extraLabel:'', extraRequired:false, deviceLimit:2, candidates:[{id:uid(),name:'',desc:'',photo:''},{id:uid(),name:'',desc:'',photo:''}], createdAt: now}; render(); }
   else {
     app.innerHTML = `<div class="loading">${T('loading')}</div>`;
     cleanup.push(DB.watchPoll(id, x => { if (p) return; if (!x) { app.innerHTML = `<div class="card">${T('notFound')}. <a href="#/admin">${T('back')}</a></div>`; return; } p = x; render(); }));
@@ -1121,7 +1265,7 @@ function viewEdit(id){
     p.title = $('#f-title').value.trim(); p.description = $('#f-desc').value.trim(); p.type = $('#f-type').value;
     p.style = $('#f-style').value; p.showResults = $('#f-show').value; p.maxVotes = +$('#f-max').value; p.minVotes = Math.min(+$('#f-min').value, p.maxVotes);
     p.openAt = new Date($('#f-open').value).getTime(); p.closeAt = new Date($('#f-close').value).getTime(); p.status = $('#f-status').value;
-    p.extraLabel = $('#f-extra').value.trim(); p.extraRequired = $('#f-extrareq').checked; p.oneVotePerDevice = $('#f-device').checked; p.live = $('#f-live').checked;
+    p.extraLabel = $('#f-extra').value.trim(); p.extraRequired = $('#f-extrareq').checked; p.deviceLimit = +$('#f-device').value; p.live = $('#f-live').checked;
   }
   langHook = () => { if (p) { readForm(); render(); } };
   function render(){
@@ -1149,7 +1293,8 @@ function viewEdit(id){
       <p class="small muted" style="margin-top:0">${T('voterNote')}</p>
       <div class="two"><div><label>${T('extraField')}</label><input id="f-extra" maxlength="40" value="${esc(p.extraLabel)}" placeholder="${T('extraPh')}"></div>
       <div><label class="hide-sm">&nbsp;</label><label class="chk"><input type="checkbox" id="f-extrareq" ${p.extraRequired?'checked':''}> ${T('extraReq')}</label></div></div>
-      <label class="chk" style="margin-top:14px"><input type="checkbox" id="f-device" ${p.oneVotePerDevice!==false?'checked':''}> ${T('oneDevice')}</label>
+      <label>📱 ${T('deviceLimit')}</label><select id="f-device">${[1,2,3,5,10,0].map(n => opt(n, devLimit(p), n || T('unlimited'))).join('')}</select>
+      <p class="small muted" style="margin:6px 0 0">${T('deviceHelp')}</p>
     </div>
     <div class="card"><div class="row between"><h2 style="margin:0">5 · <span id="f-clabel"></span> <span class="muted" id="ccount"></span></h2><div class="row" style="gap:6px"><button class="btn" id="cbulk">${T('bulkAdd')}</button><button class="btn primary" id="cadd">＋ ${T('add')}</button></div></div>
       <div id="votewarn" class="provisional ${voteCount?'':'hidden'}" style="margin-top:12px">${T('voteWarn', {n: voteCount})}</div>
