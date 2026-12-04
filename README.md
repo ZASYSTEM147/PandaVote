@@ -100,6 +100,8 @@ polls/{pollId}/votes/{voteId}   (voteId = "v_" + name|extra in lowercase)
 - Firestore free tier: 50k reads and 20k writes per day. That is enough for school-size votes, but a projector showing live results for hours adds reads.
 
 ## Change log
+- **2026-12-04 (v5.2)**: If Firebase cannot load, the app now shows an error with a Retry button instead of silently falling back to demo mode. The version and mode (Live/Demo) are shown at the bottom of the ☰ menu.
+- **2026-12-04 (v5.1)**: Connected to Firebase project **pandavote** (live mode, demo mode off).
 - **2026-12-03 (v5)**: **Show to voters** switch (voters only see the votings you switch on; one voting = straight in; none = waiting screen). Voter flow is now 3 steps: Name → Choose (picks tray, ⓘ details, search) → Confirm (reorder). Admin tabs Shown, All, History, with winner summaries and history CSV export. "My voting history" on each phone. Better phone layout. **Firestore rules updated: publish them again.** Demo data reset (demo key vs_demo_v2).
 - **2026-12-03 (v4)**: Renamed to **PandaVote**, with the panda logo in the header, home page, install pop-up and all app icons. Added an "Install the PandaVote app" card on the home page (Android: install prompt; iPhone: Add to Home Screen steps). Cache bumped to vs-v4.
 - **2026-12-03 (v3)**: Turquoise theme (app colours, icons, install colour). Service worker cache bumped to vs-v3 so phones get the new look.

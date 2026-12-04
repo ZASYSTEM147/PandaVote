@@ -242,13 +242,15 @@ input.bigname{font-size:19px;font-weight:700;text-align:center;padding:14px}
    Leave apiKey empty to run in DEMO mode (this browser only).
    ========================================================= */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyDISDY6COoyl8LtbFe0-6Pr1PNcJzRTJIY",
+  authDomain: "pandavote.firebaseapp.com",
+  projectId: "pandavote",
+  storageBucket: "pandavote.firebasestorage.app",
+  messagingSenderId: "576889030335",
+  appId: "1:576889030335:web:d431fa8ba7adb8bcdaa80a",
+  measurementId: "G-F019HJ2EGQ"
 };
+const APP_VERSION = "v5.2";
 const ADMIN_EMAILS = ["za147037@gmail.com", "zulfa37z@gmail.com"];
 
 /* ---------------- language ---------------- */
@@ -783,7 +785,7 @@ $('#menuBtn').onclick = () => {
     `<a class="menu-item" href="#/admin" data-close><span class="ic">⚙️</span><span class="sp">${T('admin')}</span><span class="muted">›</span></a>`,
     u ? `<div class="menu-item" id="mOut"><span class="ic">⎋</span><span class="sp">${T('signOut')}<div class="small muted">${esc(u.email)}</div></span></div>` : ''
   ].join('');
-  modal(`<h2>${T('menu')}</h2>${items}`, m => {
+  modal(`<h2>${T('menu')}</h2>${items}<div class="small muted center" style="margin-top:10px">PandaVote ${APP_VERSION} · ${DB?.mode === 'live' ? '🟢 Live (Firebase)' : '🧪 Demo'}</div>`, m => {
     $$('[data-close]', m).forEach(a => a.onclick = () => closeModal());
     $$('[data-l]', m).forEach(b => b.onclick = () => { closeModal(); setLang(b.dataset.l); });
     $('#mDark', m).onclick = () => { localStorage.setItem('vs_theme', dark ? 'light' : 'dark'); applyTheme(); closeModal(); buzz(5); if (langHook) langHook(); else route(); };
@@ -1342,8 +1344,14 @@ function viewReport(id){
 /* ---------------- start ---------------- */
 async function start(){
   applyTheme(); applyLang();
-  try { DB = FIREBASE_CONFIG.apiKey ? await FirebaseDB(FIREBASE_CONFIG) : DemoDB(); }
-  catch (e) { console.error(e); DB = DemoDB(); setTimeout(() => toast(T('fbFail')), 500); }
+  if (FIREBASE_CONFIG.apiKey) {
+    try { DB = await FirebaseDB(FIREBASE_CONFIG); }
+    catch (e) {
+      console.error(e);
+      app.innerHTML = `<div class="card center" style="max-width:480px;margin:30px auto"><img src="logo.png" alt="" style="width:100px"><h2>⚠️ Firebase connection failed</h2><p class="muted small">PandaVote could not load Firebase. Check the internet connection (or school firewall blocking <b>gstatic.com</b> / <b>googleapis.com</b>), then try again.</p><pre class="small" style="white-space:pre-wrap;text-align:left;background:var(--soft);padding:10px;border-radius:10px">${esc(e.message || e)}</pre><button class="btn primary big wide" onclick="location.reload()">↻ Retry</button><p class="small muted">${APP_VERSION}</p></div>`;
+      return;
+    }
+  } else DB = DemoDB();
   applyLang();
   let firstAuth = true;
   DB.onAuth(u => {
