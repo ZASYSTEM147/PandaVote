@@ -39,7 +39,7 @@ button{touch-action:manipulation}
 .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;padding:6px 11px;border-radius:99px;cursor:pointer}
 .seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 main{max-width:1100px;margin:0 auto;padding:16px 12px 130px}
-main>*{animation:fadeUp .28s ease both}
+main>*{animation:fadeUp .28s ease backwards}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
 h1{font-size:23px;margin:0 0 6px;line-height:1.2}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
@@ -143,6 +143,37 @@ td .avatar,.row .avatar,.chip .avatar,.lb-av .avatar{margin:0}
 @keyframes bump{25%{box-shadow:0 0 0 3px var(--accent);transform:var(--ty) scale(1.02)}}
 details.rp-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);padding:8px 0;list-style:none}
 details.rp-det summary::-webkit-details-marker{display:none}
+/* phone-first voter flow */
+body{overflow-x:clip}
+.hero.compact{padding:14px 16px}.hero.compact h1{font-size:20px}
+.tiles.sm .tile{min-width:54px;padding:6px 4px}.tiles.sm .tile b{font-size:20px}
+.wait-panda{width:140px;max-width:45vw;animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-8px)}}
+.dotsload{display:flex;gap:6px;justify-content:center;margin-top:10px}.dotsload i{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite}.dotsload i:nth-child(2){animation-delay:.2s}.dotsload i:nth-child(3){animation-delay:.4s}
+.welcome .wlogo{width:110px;height:110px;margin:4px auto 4px;display:block;animation:floaty 3s ease-in-out infinite}
+input.bigname{font-size:19px;font-weight:700;text-align:center;padding:14px}
+.steps3{display:flex;gap:6px;margin:0 0 12px}.steps3 div{flex:1;text-align:center;font-size:11px;color:var(--muted);font-weight:700}.steps3 i{display:block;height:5px;border-radius:9px;background:var(--line);margin-bottom:5px;transition:.3s}.steps3 .on{color:var(--accent)}.steps3 .on i{background:var(--accent)}
+.tray{position:sticky;top:calc(61px + env(safe-area-inset-top));z-index:12;padding:12px 14px;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.slots{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.slots::-webkit-scrollbar{display:none}
+.slot{position:relative;flex:1 0 84px;min-height:92px;border:2px dashed var(--line);border-radius:14px;padding:8px 6px;text-align:center;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.slot.full{border-style:solid;border-color:var(--accent);background:var(--soft);color:var(--text);animation:pop .3s;cursor:pointer}
+.slot .sn{font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .sl{font-size:10px;font-weight:800;color:var(--accent)}
+.slot-empty{width:36px;height:36px;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+.slot-x{position:absolute;top:3px;right:6px;font-size:11px;color:var(--muted)}
+.clist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+@media(max-width:640px){.clist{grid-template-columns:1fr}}
+.crow{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;transition:border-color .15s,background .15s,transform .1s;user-select:none;-webkit-user-select:none}
+.crow:active{transform:scale(.98)}
+.crow.sel{border-color:var(--accent);background:var(--soft)}
+.crow .cmid{flex:1;min-width:0}.crow .cmid b{display:block;line-height:1.25}.crow .cmid span{font-size:13px;color:var(--muted)}
+.ccheck{min-width:36px;height:36px;padding:0 6px;border-radius:99px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none;transition:.2s}
+.crow.sel .ccheck{background:var(--accent);border-color:var(--accent);color:#fff;animation:pop .3s}
+.info{border:0;background:var(--soft);border-radius:50%;width:32px;height:32px;font-size:16px;color:var(--muted);cursor:pointer;flex:none}
+.rv{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rv .ordb{min-width:46px;height:30px;border-radius:99px;background:var(--accent);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.showrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft);margin-top:12px;cursor:pointer;font-weight:700;font-size:14px;user-select:none}
+@media(max-width:380px){#appname{font-size:15px}.bar{gap:6px;padding-left:8px;padding-right:8px}.seg button{padding:6px 9px}h1{font-size:20px}.card{padding:15px}}
 /* toast, modal, sheet */
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d1f2c;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translateX(-50%)}
@@ -354,6 +385,34 @@ ms: {
   darkMode:'Mod gelap', language:'Bahasa', demoBanner:'🧪 Mod demo — data hanya disimpan dalam pelayar ini. Masukkan konfigurasi Firebase untuk pengundi sebenar.',
   fbFail:'Gagal menyambung ke Firebase — mod demo digunakan', present:'Skrin penuh'
 }};
+Object.assign(DICT.en, {
+  showVoters:'Show to voters', shownT:'Now showing to voters', hiddenT:'Hidden from voters', tab_shown:'Shown', tab_all:'All', tab_history:'History',
+  shownCount:'Voters can see {n} voting(s) now.', shownNone:'Voters see nothing now — switch on "Show to voters".', noHistory:'No past votings yet.',
+  exportHistory:'⬇ Export', searchVoting:'Search past votings…', hiddenBadge:'Hidden', liveBadge:'Shown',
+  waitT:'No live voting right now', waitS:'Please wait — this screen opens the voting automatically when the organiser starts it.', chooseVoting:'Choose a voting to take part.',
+  notAvail:'This voting is not available right now.', adminPreview:'👁 Admin preview — this voting is hidden from voters.',
+  welcomeT:'Enter your name to start voting', startVoting:'Start voting', stepName:'Name', stepChoose:'Choose', stepConfirm:'Confirm',
+  tapToRemove:'Tap a pick to remove', continue:'Continue', step3:'Confirm your vote', reorderHint:'Use ↑ ↓ to change the order.', editPicks:'Edit',
+  select:'Select', unselect:'Remove', searchChoice:'Search…', myHistory:'My voting history', myHistoryEmpty:'You have not voted on this device yet.',
+  clearHistory:'Clear history', clearQ:'Clear your voting history on this device?', votedAs:'Voted as {n}',
+  showToVotersHelp:'Only votings switched on here are shown to voters. If only one is on, voters go straight into it.',
+  savedHidden:'Saved — switch on "Show to voters" when you want it live.', csvType:'Type', csvOpened:'Opened', csvClosed:'Closed', csvWinner:'Winner', csvWinVotes:'Winner votes / points',
+  dupDone:'Duplicated (hidden from voters)'
+});
+Object.assign(DICT.ms, {
+  showVoters:'Papar kepada pengundi', shownT:'Kini dipaparkan kepada pengundi', hiddenT:'Disembunyikan daripada pengundi', tab_shown:'Dipaparkan', tab_all:'Semua', tab_history:'Sejarah',
+  shownCount:'Pengundi boleh lihat {n} undian sekarang.', shownNone:'Pengundi tidak nampak apa-apa — hidupkan "Papar kepada pengundi".', noHistory:'Belum ada sejarah undian.',
+  exportHistory:'⬇ Eksport', searchVoting:'Cari undian lepas…', hiddenBadge:'Tersembunyi', liveBadge:'Dipaparkan',
+  waitT:'Tiada undian langsung sekarang', waitS:'Sila tunggu — skrin ini akan membuka undian secara automatik apabila penganjur memulakannya.', chooseVoting:'Pilih undian untuk mengambil bahagian.',
+  notAvail:'Undian ini tidak tersedia sekarang.', adminPreview:'👁 Pratonton admin — undian ini disembunyikan daripada pengundi.',
+  welcomeT:'Masukkan nama anda untuk mula mengundi', startVoting:'Mula mengundi', stepName:'Nama', stepChoose:'Pilih', stepConfirm:'Sahkan',
+  tapToRemove:'Ketik pilihan untuk buang', continue:'Teruskan', step3:'Sahkan undian anda', reorderHint:'Guna ↑ ↓ untuk menukar susunan.', editPicks:'Ubah',
+  select:'Pilih', unselect:'Buang', searchChoice:'Cari…', myHistory:'Sejarah undian saya', myHistoryEmpty:'Anda belum mengundi menggunakan peranti ini.',
+  clearHistory:'Padam sejarah', clearQ:'Padam sejarah undian pada peranti ini?', votedAs:'Mengundi sebagai {n}',
+  showToVotersHelp:'Hanya undian yang dihidupkan di sini dipaparkan kepada pengundi. Jika hanya satu, pengundi terus masuk ke undian itu.',
+  savedHidden:'Disimpan — hidupkan "Papar kepada pengundi" apabila mahu dipaparkan.', csvType:'Jenis', csvOpened:'Dibuka', csvClosed:'Ditutup', csvWinner:'Pemenang', csvWinVotes:'Undi / mata pemenang',
+  dupDone:'Disalin (disembunyikan daripada pengundi)'
+});
 let lang = localStorage.getItem('vs_lang') || ((navigator.language || '').toLowerCase().startsWith('ms') ? 'ms' : 'en');
 function T(k, v = {}){ const s = DICT[lang]?.[k] ?? DICT.en[k] ?? k; return s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); }
 const locale = () => lang === 'ms' ? 'ms-MY' : 'en-GB';
@@ -558,7 +617,7 @@ function ResultsPanel(container, {animation = true} = {}){
 
 /* ---------------- DEMO backend (localStorage) ---------------- */
 function DemoDB(){
-  const KEY = 'vs_demo_v1';
+  const KEY = 'vs_demo_v2';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   let db = load();
   if (!db) { db = seed(); localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -581,7 +640,7 @@ function DemoDB(){
     async deletePoll(id){ delete db.polls[id]; delete db.votes[id]; persist(); },
     async castVote(pid, vid, v){
       const p = db.polls[pid];
-      if (!p || pollState(p) !== 'open') throw new Error('CLOSED');
+      if (!p || !p.live || pollState(p) !== 'open') throw new Error('CLOSED');
       db.votes[pid] = db.votes[pid] || {};
       if (db.votes[pid][vid]) throw new Error('DUPLICATE');
       db.votes[pid][vid] = {...v, createdAt: Date.now()}; persist();
@@ -593,9 +652,9 @@ function DemoDB(){
 function seed(){
   const now = Date.now(), H = 3600e3, D = 24 * H;
   const mk = (names, descs) => names.map((n, i) => ({id: 'c' + (i + 1), name: n, desc: descs?.[i] || '', photo: ''}));
-  const p1 = {id:'demo-deco', title:'Best Class Decoration 2026', description:'Vote for your favourite class decoration. Choose up to 3 in order of preference.', type:'item', style:'ranked', maxVotes:3, minVotes:1, openAt:now-3*H, closeAt:now+2*D, status:'auto', showResults:'after_vote', extraLabel:'Class', extraRequired:false, oneVotePerDevice:true, createdAt:now,
+  const p1 = {id:'demo-deco', title:'Best Class Decoration 2026', description:'Vote for your favourite class decoration. Choose up to 3 in order of preference.', type:'item', style:'ranked', maxVotes:3, minVotes:1, openAt:now-3*H, closeAt:now+2*D, status:'auto', live:true, showResults:'after_vote', extraLabel:'Class', extraRequired:false, oneVotePerDevice:true, createdAt:now,
     candidates: mk(['Year 7 Amanah','Year 8 Bestari','Year 9 Cemerlang','Year 10 Dedikasi','Year 11 Ehsan'], ['Ocean theme','Space theme','Rainforest','Kampong Ayer','Recycled art'])};
-  const p2 = {id:'demo-staff', title:'Staff of the Year', description:'Choose 2 staff who inspired you this year.', type:'people', style:'equal', maxVotes:2, minVotes:1, openAt:now-6*D, closeAt:now-2*H, status:'auto', showResults:'after_close', extraLabel:'Staff ID', extraRequired:false, oneVotePerDevice:true, createdAt:now-6*D,
+  const p2 = {id:'demo-staff', title:'Staff of the Year', description:'Choose 2 staff who inspired you this year.', type:'people', style:'equal', maxVotes:2, minVotes:1, openAt:now-6*D, closeAt:now-2*H, status:'auto', live:false, showResults:'after_close', extraLabel:'Staff ID', extraRequired:false, oneVotePerDevice:true, createdAt:now-6*D,
     candidates: mk(['Aisyah Rahman','Hafiz Omar','Nurul Huda','Daniel Lim'], ['Science','Mathematics','Languages','ICT'])};
   const voters = ['Ahmad','Siti','Faris','Nadia','Irfan','Amira','Haziq','Aqilah','Zikri','Balqis','Hakim','Liyana','Rizal','Syafiq'];
   const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7);
@@ -607,7 +666,11 @@ function seed(){
     votes['demo-deco'][voteDocId(n, '')] = {name:n, nameKey:voteDocId(n,''), extra:'', choices:[w1, ...rest], deviceId:'seed', createdAt: now - 3*H + i * 11 * 60e3};
     votes['demo-staff'][voteDocId(n, '')] = {name:n, nameKey:voteDocId(n,''), extra:'', choices: i % 3 ? ['c1', pickN(['c2','c3','c4'],1)[0]] : pickN(['c2','c3','c4'], 2), deviceId:'seed', createdAt: now - 6*D + i * 7 * H};
   });
-  return {polls: {[p1.id]: p1, [p2.id]: p2}, votes};
+  const p3 = {id:'demo-food', title:'Best Canteen Food 2025', description:'Choose your favourite canteen food.', type:'item', style:'equal', maxVotes:1, minVotes:1, openAt:now-40*D, closeAt:now-38*D, status:'auto', live:false, showResults:'after_close', extraLabel:'', extraRequired:false, oneVotePerDevice:true, createdAt:now-41*D,
+    candidates: mk(['Nasi Katok','Mee Goreng','Ambuyat','Roti Kahwin'])};
+  votes['demo-food'] = {};
+  voters.forEach((n, i) => { votes['demo-food'][voteDocId(n, '')] = {name:n, nameKey:voteDocId(n,''), extra:'', choices:[['c1','c1','c2','c1','c3','c4','c1','c2'][i % 8]], deviceId:'seed', createdAt: now - 40*D + i * 3 * H}; });
+  return {polls: {[p1.id]: p1, [p2.id]: p2, [p3.id]: p3}, votes};
 }
 
 /* ---------------- FIREBASE backend ---------------- */
@@ -666,7 +729,7 @@ const curPage = () => parts()[0] || '';
 
 function backTarget(){
   const [pg, id] = parts();
-  if (pg === 'vote' || pg === 'admin') return '#/';
+  if (pg === 'vote' || pg === 'admin' || pg === 'myvotes') return '#/';
   if (pg === 'edit') return id && id !== 'new' ? '#/live/' + encodeURIComponent(id) : '#/admin';
   if (pg === 'live') return '#/admin';
   if (pg === 'report') return '#/live/' + encodeURIComponent(id);
@@ -715,8 +778,9 @@ $('#menuBtn').onclick = () => {
     `<a class="menu-item" href="#/" data-close><span class="ic">🏠</span><span class="sp">${T('home')}</span></a>`,
     `<div class="menu-item"><span class="ic">🌐</span><span class="sp">${T('language')}</span><div class="seg"><button data-l="en" class="${lang==='en'?'on':''}">EN</button><button data-l="ms" class="${lang==='ms'?'on':''}">BM</button></div></div>`,
     `<div class="menu-item" id="mDark"><span class="ic">🌙</span><span class="sp">${T('darkMode')}</span><span class="switch ${dark?'on':''}"></span></div>`,
+    `<a class="menu-item" href="#/myvotes" data-close><span class="ic">📜</span><span class="sp">${T('myHistory')}</span><span class="muted">›</span></a>`,
     canInstall ? `<div class="menu-item" id="mInst"><span class="ic">📲</span><span class="sp">${T('install')}</span><span class="muted">›</span></div>` : '',
-    u?.isAdmin || curPage() !== 'vote' ? `<a class="menu-item" href="#/admin" data-close><span class="ic">⚙️</span><span class="sp">${T('admin')}</span><span class="muted">›</span></a>` : '',
+    `<a class="menu-item" href="#/admin" data-close><span class="ic">⚙️</span><span class="sp">${T('admin')}</span><span class="muted">›</span></a>`,
     u ? `<div class="menu-item" id="mOut"><span class="ic">⎋</span><span class="sp">${T('signOut')}<div class="small muted">${esc(u.email)}</div></span></div>` : ''
   ].join('');
   modal(`<h2>${T('menu')}</h2>${items}`, m => {
@@ -734,6 +798,7 @@ function route(){
   $('#backBtn').classList.toggle('hidden', !backTarget());
   window.scrollTo(0, 0);
   if (page === 'vote' && id) return viewVote(id);
+  if (page === 'myvotes') return viewMyVotes();
   if (['admin', 'edit', 'live', 'report'].includes(page)) {
     if (!state.authReady) { app.innerHTML = `<div class="loading">${T('checking')}</div>`; return; }
     if (!state.user?.isAdmin) return viewLogin();
@@ -745,120 +810,175 @@ function route(){
   viewHome();
 }
 
-/* ---------------- HOME ---------------- */
+/* ---------------- VOTER HUB (home) ---------------- */
+const ORDER = {open: 0, upcoming: 1, closed: 2, draft: 3};
+const liveFor = polls => (polls || []).filter(p => p.live && p.status !== 'draft').sort((a, b) => ORDER[pollState(a)] - ORDER[pollState(b)] || b.openAt - a.openAt);
 function viewHome(){
-  app.innerHTML = `<div class="card hero hero-home"><img src="logo.png" alt="PandaVote"><div style="position:relative;z-index:1"><h1 style="margin-bottom:2px">${T('appName')}</h1><div class="small muted" style="font-weight:600;margin-bottom:6px">${T('tagline')}</div><div class="muted">${T('homeSub')}</div></div></div><div id="installSlot"></div><div id="list" class="grid"><div class="loading">${T('loading')}</div></div>`;
-  renderInstallSlot();
-  let polls = [], sig = '';
-  const order = {open: 0, upcoming: 1, closed: 2};
-  const visible = () => polls.filter(p => p.status !== 'draft').sort((a, b) => order[pollState(a)] - order[pollState(b)] || b.openAt - a.openAt);
-  const render = () => {
-    const vis = visible(); sig = vis.map(p => pollState(p)).join();
-    $('#list').innerHTML = vis.length ? vis.map(p => { const st = pollState(p); const col = st === 'open' ? '#16a34a' : st === 'upcoming' ? '#d97706' : '#9ca3af';
-      return `<div class="card pollcard" data-go="#/vote/${encodeURIComponent(p.id)}"><span class="stripe" style="background:${col}"></span><div class="row between">${badge(st)}<span class="small muted">${p.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')} · ${T('pickN',{n:p.maxVotes})}</span></div><h2 style="margin:12px 0 4px">${esc(p.title)}</h2><p class="muted small" style="margin:0 0 8px">${esc(p.description || '')}</p><div class="small muted" style="margin-top:auto">${timeInfo(p)}</div><div style="margin-top:12px"><span class="btn ${st==='open'?'primary':''} wide">${st==='open'?T('voteNow')+' →':st==='closed'?T('viewResult'):T('view')}</span></div></div>`; }).join('')
-      : `<div class="card muted center">${T('noVoting')}</div>`;
+  let polls = null, mode = null, dispose = null;
+  function render(){
+    const L = liveFor(polls);
+    const key = L.length === 1 ? 'one:' + L[0].id : L.length ? 'many:' + L.map(p => p.id + pollState(p) + p.title).join('|') : 'none';
+    if (key === mode) return;
+    mode = key;
+    if (dispose) { dispose(); dispose = null; }
+    langHook = () => { mode = null; render(); }; backHook = null;
+    $('#backBtn').classList.add('hidden');
+    if (L.length === 1) { dispose = mountVote(L[0].id, {embedded: true}); return; }
+    if (!L.length) {
+      app.innerHTML = `<div class="card center" style="padding:30px 18px"><img src="logo.png" class="wait-panda" alt="PandaVote"><h2 style="margin-top:12px">${T('waitT')}</h2><p class="muted">${T('waitS')}</p><div class="dotsload"><i></i><i></i><i></i></div></div><div id="installSlot"></div>`;
+      renderInstallSlot(); return;
+    }
+    app.innerHTML = `<div class="card hero hero-home"><img src="logo.png" alt="PandaVote"><div style="position:relative;z-index:1"><h1 style="margin-bottom:2px">${T('appName')}</h1><div class="muted">${T('chooseVoting')}</div></div></div><div id="installSlot"></div><div id="list" class="grid"></div>`;
+    renderInstallSlot();
+    $('#list').innerHTML = L.map(p => { const st = pollState(p); const col = st === 'open' ? '#16a34a' : st === 'upcoming' ? '#d97706' : '#9ca3af';
+      return `<div class="card pollcard" data-go="#/vote/${encodeURIComponent(p.id)}"><span class="stripe" style="background:${col}"></span><div class="row between">${badge(st)}<span class="small muted">${p.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')} · ${T('pickN',{n:p.maxVotes})}</span></div><h2 style="margin:12px 0 4px">${esc(p.title)}</h2><p class="muted small" style="margin:0 0 8px">${esc(p.description || '')}</p><div class="small muted" style="margin-top:auto">${timeInfo(p)}</div><div style="margin-top:12px"><span class="btn ${st==='open'?'primary':''} wide">${st==='open'?T('voteNow')+' →':st==='closed'?T('viewResult'):T('view')}</span></div></div>`; }).join('');
     $$('[data-go]').forEach(c => c.onclick = () => { buzz(5); location.hash = c.dataset.go; });
     paintCountdowns();
-  };
+  }
   cleanup.push(DB.watchPolls(x => { polls = x; render(); }));
-  tickFns.push(() => { if (visible().map(p => pollState(p)).join() !== sig) render(); });
+  cleanup.push(() => { if (dispose) dispose(); });
+  tickFns.push(() => { if (polls && mode && mode.startsWith('many')) render(); });
 }
 
 /* ---------------- LOGIN ---------------- */
 function viewLogin(){
   const u = state.user;
-  app.innerHTML = `<div class="card" style="max-width:420px;margin:30px auto;text-align:center"><div class="bigicon">🔐</div><h1>${T('adminSignIn')}</h1>
+  app.innerHTML = `<div class="card" style="max-width:420px;margin:20px auto;text-align:center"><img src="logo.png" alt="" style="width:110px"><h1>${T('adminSignIn')}</h1>
   ${u ? `<p class="muted">${T('notAdmin', {e: esc(u.email)})}</p><button class="btn" id="lo">${T('signOut')}</button>`
       : `<p class="muted">${T('onlyAdmins')}</p><button class="btn primary big wide" id="li">${DB.mode==='demo'?T('demoAdmin'):T('google')}</button>`}</div>`;
   const li = $('#li'); if (li) li.onclick = () => DB.signIn().catch(e => toast(T('signFail') + ': ' + (e.code || e.message)));
   const lo = $('#lo'); if (lo) lo.onclick = () => DB.signOut();
 }
 
-/* ---------------- VOTER ---------------- */
-function viewVote(id){
-  let poll, votes = [], votesLoaded = false, lastSt = null;
-  const vs = {step: 'name', name: '', extra: '', picks: []};
+/* ---------------- VOTER (3-step flow) ---------------- */
+function getHistory(){ try { return JSON.parse(localStorage.getItem('vs_history')) || []; } catch { return []; } }
+function viewVote(id){ cleanup.push(mountVote(id)); }
+function mountVote(id, {embedded = false} = {}){
+  const subs = [];
+  let poll, votes = [], votesLoaded = false, lastSt = null, search = '';
+  const me = (() => { try { return JSON.parse(localStorage.getItem('vs_me')) || {}; } catch { return {}; } })();
+  const vs = {step: 'name', name: me.name || '', extra: me.extra || '', picks: []};
   const KEY = 'vs_voted_' + id;
   const getMine = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-  app.innerHTML = `<div id="vtop"><div class="loading">${T('loading')}</div></div><div id="vmain"></div><div id="vres"></div>`;
+  const isAdmin = () => !!state.user?.isAdmin;
+  app.innerHTML = `<div id="vprev"></div><div id="vtop"><div class="loading">${T('loading')}</div></div><div id="vmain"></div><div id="vres"></div>`;
   const rp = ResultsPanel($('#vres'));
+  const cand = cid => poll.candidates.find(c => c.id === cid);
+  const cidx = c => poll.candidates.indexOf(c);
+  const updateBack = () => $('#backBtn').classList.toggle('hidden', embedded && !['pick', 'review'].includes(vs.step));
+  const stepsBar = n => `<div class="steps3">${[T('stepName'), T('stepChoose'), T('stepConfirm')].map((l, i) => `<div class="${i <= n ? 'on' : ''}"><i></i>${i + 1}. ${l}</div>`).join('')}</div>`;
+  const extraTxt = () => vs.extra ? ` (${esc(vs.extra)})` : '';
 
   function renderTop(){
-    const st = pollState(poll);
-    const showTiles = st === 'open' && poll.status === 'auto';
-    $('#vtop').innerHTML = `<div class="card hero"><div class="row between">${badge(st)}<span class="small muted">${poll.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')}</span></div><h1 style="margin-top:10px">${esc(poll.title)}</h1>${poll.description?`<div class="muted">${esc(poll.description)}</div>`:''}
-      ${showTiles ? `<div class="small muted" style="margin-top:12px;text-align:center">${T('closesIn')}</div>${tiles(poll.closeAt)}` : `<div class="small muted" style="margin-top:8px">${timeInfo(poll)}</div>`}</div>`;
+    const st = pollState(poll), showTiles = st === 'open' && poll.status === 'auto';
+    $('#vprev').innerHTML = !poll.live ? `<div class="provisional">${T('adminPreview')}</div>` : '';
+    $('#vtop').innerHTML = `<div class="card hero compact"><div class="row between">${badge(st)}<span class="small muted">${poll.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')}</span></div><h1 style="margin-top:8px">${esc(poll.title)}</h1>${poll.description && ['name','done'].includes(vs.step) ? `<div class="muted small">${esc(poll.description)}</div>` : ''}
+      ${showTiles ? `<div class="small muted center" style="margin-top:10px">${T('closesIn')}</div><div class="tiles sm" data-tiles="${poll.closeAt}"></div>` : `<div class="small muted" style="margin-top:6px">${timeInfo(poll)}</div>`}</div>`;
     paintCountdowns();
   }
   function doneHTML(mine){
-    const names = (mine.choices || []).map((cid, i) => { const c = poll.candidates.find(x => x.id === cid); return c ? `<div class="chip">${avatar({...c, idx: poll.candidates.indexOf(c)}, poll, 26)}${poll.style==='ranked'?`<b>${i+1}.</b>`:''} ${esc(c.name)}</div>` : ''; }).join('');
-    return `<div class="card center"><div class="bigicon done-anim">✅</div><h2>${T('thanks', {n: mine.name ? ', ' + esc(mine.name) : ''})}</h2><p class="muted">${T('recorded')}</p><div>${names}</div></div>`;
+    const names = (mine.choices || []).map((cid, i) => { const c = cand(cid); return c ? `<div class="chip">${avatar({...c, idx: cidx(c)}, poll, 26)}${poll.style==='ranked'?`<b>${ord(i)}</b>`:''} ${esc(c.name)}</div>` : ''; }).join('');
+    return `<div class="card center"><div class="bigicon done-anim">✅</div><h2>${T('thanks', {n: mine.name ? ', ' + esc(mine.name) : ''})}</h2><p class="muted">${T('recorded')}</p><div>${names}</div><a class="btn" href="#/myvotes" style="margin-top:14px">📜 ${T('myHistory')}</a></div>`;
   }
   function renderMain(){
+    renderTop(); updateBack();
     const st = pollState(poll); lastSt = st;
     let mine = getMine();
     if (mine && votesLoaded && !votes.find(v => v.id === mine.id)) { localStorage.removeItem(KEY); mine = null; if (vs.step === 'done') vs.step = 'name'; }
     const m = $('#vmain');
     if (st === 'draft') { m.innerHTML = `<div class="card center muted">${T('notPublished')}</div>`; return; }
-    if (st === 'upcoming') { m.innerHTML = `<div class="card center"><div class="muted">${T('opensInBig')}</div>${tiles(poll.openAt)}<div class="small muted" style="margin-top:8px">${T('autoOpen', {d: fmtDT(poll.openAt)})}</div></div>`; paintCountdowns(); return; }
+    if (st === 'upcoming') { m.innerHTML = `<div class="card center"><img src="logo.png" class="wait-panda" alt=""><div class="muted" style="margin-top:8px">${T('opensInBig')}</div><div class="tiles" data-tiles="${poll.openAt}"></div><div class="small muted" style="margin-top:8px">${T('autoOpen', {d: fmtDT(poll.openAt)})}</div></div>`; paintCountdowns(); return; }
     if (vs.step === 'done' || (mine && poll.oneVotePerDevice !== false)) { m.innerHTML = doneHTML(mine || {name: vs.name, choices: vs.picks}); return; }
     if (st === 'closed') { m.innerHTML = `<div class="card center"><div class="bigicon">🔒</div><h2>${T('closedTitle')}</h2><p class="muted small">${poll.status==='closed'?T('closedByOrg'):T('closedOnD',{d:fmtDT(poll.closeAt)})}</p></div>`; return; }
-    if (vs.step === 'name') {
-      m.innerHTML = `<div class="card" style="max-width:520px;margin:0 auto 16px"><div class="steps"><i class="on"></i><i></i></div><h2>${T('step1')}</h2>
-        <label for="vname">${T('fullName')} *</label><input id="vname" maxlength="80" autocomplete="name" enterkeyhint="next" value="${esc(vs.name)}" placeholder="${T('namePh')}">
-        ${poll.extraLabel ? `<label for="vextra">${esc(poll.extraLabel)}${poll.extraRequired?' *':' '+T('optional')}</label><input id="vextra" maxlength="60" enterkeyhint="go" value="${esc(vs.extra)}">` : ''}
-        <p class="small muted">${T('nameNote')}</p>
-        <button class="btn primary big wide" id="vnext">${T('next')} →</button></div>`;
-      const go = () => {
-        vs.name = $('#vname').value.trim().replace(/\s+/g, ' ');
-        vs.extra = ($('#vextra')?.value || '').trim();
-        if (vs.name.length < 2) { buzz([30, 40, 30]); return toast(T('enterName')); }
-        if (poll.extraLabel && poll.extraRequired && !vs.extra) { buzz([30, 40, 30]); return toast(T('fillX', {x: esc(poll.extraLabel)})); }
-        if (votes.find(v => v.id === voteDocId(vs.name, vs.extra))) { buzz([30, 40, 30]); return toast(T('alreadyVoted')); }
-        buzz(8); vs.step = 'pick'; renderMain(); window.scrollTo({top: $('#vmain').offsetTop - 70, behavior: 'smooth'});
-      };
-      $('#vname').oninput = e => vs.name = e.target.value;
-      if ($('#vextra')) $('#vextra').oninput = e => vs.extra = e.target.value;
-      $('#vnext').onclick = go;
-      $$('input', m).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
-      if (!isPhone()) setTimeout(() => $('#vname')?.focus(), 50);
-      return;
-    }
-    // pick step
-    vs.picks = vs.picks.filter(cid => poll.candidates.some(c => c.id === cid));
-    m.innerHTML = `<div class="card"><div class="steps"><i class="on"></i><i class="on"></i></div><div class="row between"><h2 style="margin:0">${T('step2')}</h2><button class="btn" id="vback">← ${T('back')}</button></div>
-      <p class="muted small">${T('votingAs')} <b>${esc(vs.name)}</b>${vs.extra?` (${esc(vs.extra)})`:''}. ${ruleText(poll)}</p>
-      <div class="cands">${poll.candidates.map((c, i) => `<div class="cand" data-id="${esc(c.id)}"><span class="pick"></span>${avatar({...c, idx: i}, poll, 72)}<div class="nm" style="margin-top:8px">${esc(c.name)}</div>${c.desc?`<div class="ds">${esc(c.desc)}</div>`:''}</div>`).join('')}</div></div>
-      <div class="sticky"><div class="ringbox"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.9"/><circle class="fg" cx="18" cy="18" r="15.9" stroke-dasharray="0 100"/></svg><span id="vcount"></span></div><div style="min-width:0"><b class="small">${T('selectedOf')}</b><div class="small muted" id="vhint"></div></div><span class="spacer"></span><button class="btn primary big" id="vsubmit">${T('submit')}</button></div>`;
-    $('#vback').onclick = () => { buzz(5); vs.step = 'name'; renderMain(); };
-    $('.cands', m).onclick = e => {
-      const card = e.target.closest('.cand'); if (!card) return;
-      const cid = card.dataset.id, i = vs.picks.indexOf(cid);
-      if (i >= 0) { vs.picks.splice(i, 1); buzz(5); }
-      else if (vs.picks.length >= poll.maxVotes) { if (poll.maxVotes === 1) { vs.picks = [cid]; buzz(10); } else { buzz([30, 40, 30]); return toast(T('maxChoices', {n: poll.maxVotes})); } }
-      else { vs.picks.push(cid); buzz(10); }
-      updatePicks();
+    if (vs.step === 'name') return renderName(m);
+    if (vs.step === 'pick') return renderPick(m);
+    return renderReview(m);
+  }
+  function renderName(m){
+    m.innerHTML = `<div class="card welcome" style="max-width:520px;margin:0 auto 16px">${stepsBar(0)}<img src="logo.png" class="wlogo" alt=""><h2 class="center" style="margin-bottom:4px">${T('welcomeT')}</h2>
+      <label for="vname">${T('fullName')} *</label><input id="vname" class="bigname" maxlength="80" autocomplete="name" enterkeyhint="next" value="${esc(vs.name)}" placeholder="${T('namePh')}">
+      ${poll.extraLabel ? `<label for="vextra">${esc(poll.extraLabel)}${poll.extraRequired?' *':' '+T('optional')}</label><input id="vextra" maxlength="60" enterkeyhint="go" value="${esc(vs.extra)}">` : ''}
+      <p class="small muted">${T('nameNote')}</p>
+      <button class="btn primary big wide" id="vnext">${T('startVoting')} ▶</button></div>`;
+    const go = () => {
+      vs.name = $('#vname').value.trim().replace(/\s+/g, ' ');
+      vs.extra = ($('#vextra')?.value || '').trim();
+      if (vs.name.length < 2) { buzz([30, 40, 30]); $('#vname').focus(); return toast(T('enterName')); }
+      if (poll.extraLabel && poll.extraRequired && !vs.extra) { buzz([30, 40, 30]); return toast(T('fillX', {x: esc(poll.extraLabel)})); }
+      if (votes.find(v => v.id === voteDocId(vs.name, vs.extra))) { buzz([30, 40, 30]); return toast(T('alreadyVoted')); }
+      localStorage.setItem('vs_me', JSON.stringify({name: vs.name, extra: vs.extra}));
+      buzz(8); vs.step = 'pick'; renderMain(); window.scrollTo({top: 0, behavior: 'smooth'});
     };
-    $('#vsubmit').onclick = submit;
+    $('#vname').oninput = e => vs.name = e.target.value;
+    if ($('#vextra')) $('#vextra').oninput = e => vs.extra = e.target.value;
+    $('#vnext').onclick = go;
+    $$('input', m).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+  }
+  function renderPick(m){
+    vs.picks = vs.picks.filter(cid => cand(cid));
+    const many = poll.candidates.length > 8;
+    m.innerHTML = `<div class="card tray"><div class="row between" style="margin-bottom:8px"><b class="small">${T('selectedOf')} <span id="tcount"></span></b><span class="small muted">${T('tapToRemove')}</span></div><div class="slots" id="slots"></div></div>
+      <div class="card">${stepsBar(1)}<p class="muted small" style="margin-top:0">${T('votingAs')} <b>${esc(vs.name)}</b>${extraTxt()}. ${ruleText(poll)}</p>
+      ${many ? `<input id="csearch" placeholder="🔍 ${T('searchChoice')}" style="margin-bottom:10px" value="${esc(search)}">` : ''}
+      <div class="clist">${poll.candidates.map((c, i) => `<div class="crow" data-id="${esc(c.id)}">${avatar({...c, idx: i}, poll, 56)}<div class="cmid"><b>${esc(c.name)}</b>${c.desc?`<span>${esc(c.desc)}</span>`:''}</div>${(c.photo || c.desc) ? `<button class="info" data-info="${esc(c.id)}" aria-label="info">ⓘ</button>` : ''}<div class="ccheck"></div></div>`).join('')}</div></div>
+      <div class="sticky"><div class="ringbox"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.9"/><circle class="fg" cx="18" cy="18" r="15.9" stroke-dasharray="0 100"/></svg><span id="vcount"></span></div><div style="min-width:0;flex:1"><div class="small muted" id="vhint"></div></div><button class="btn primary big" id="vcont">${T('continue')} →</button></div>`;
+    $('.clist', m).onclick = e => {
+      const info = e.target.closest('[data-info]'); if (info) { e.stopPropagation(); return openInfo(info.dataset.info); }
+      const row = e.target.closest('.crow'); if (row) toggle(row.dataset.id);
+    };
+    $('#slots').onclick = e => { const s = e.target.closest('[data-rm]'); if (s) toggle(s.dataset.rm); };
+    if ($('#csearch')) $('#csearch').oninput = e => { search = e.target.value.toLowerCase().trim(); $$('.crow', m).forEach(r => { const c = cand(r.dataset.id); r.classList.toggle('hidden', !!search && !(c.name + ' ' + (c.desc || '')).toLowerCase().includes(search)); }); };
+    if (search && $('#csearch')) $('#csearch').dispatchEvent(new Event('input'));
+    $('#vcont').onclick = () => { buzz(8); vs.step = 'review'; renderMain(); window.scrollTo({top: 0, behavior: 'smooth'}); };
     updatePicks();
   }
+  function toggle(cid){
+    const i = vs.picks.indexOf(cid);
+    if (i >= 0) { vs.picks.splice(i, 1); buzz(5); }
+    else if (vs.picks.length >= poll.maxVotes) { if (poll.maxVotes === 1) { vs.picks = [cid]; buzz(10); } else { buzz([30, 40, 30]); return toast(T('maxChoices', {n: poll.maxVotes})); } }
+    else { vs.picks.push(cid); buzz(10); }
+    updatePicks();
+  }
+  function openInfo(cid){
+    const c = cand(cid), sel = vs.picks.includes(cid);
+    modal(`<div class="center">${avatar({...c, idx: cidx(c)}, poll, 150)}<h2 style="margin:14px 0 4px">${esc(c.name)}</h2>${c.desc ? `<p class="muted">${esc(c.desc)}</p>` : ''}<button class="btn ${sel ? '' : 'primary'} big wide" data-ok>${sel ? '✕ ' + T('unselect') : '✓ ' + T('select')}</button></div>`, mm => { $('[data-ok]', mm).onclick = () => { closeModal(); toggle(cid); }; });
+  }
   function updatePicks(){
-    $$('.cand').forEach(el => { const i = vs.picks.indexOf(el.dataset.id); el.classList.toggle('sel', i >= 0); $('.pick', el).textContent = i < 0 ? '' : poll.style === 'ranked' ? ord(i) : '✓'; });
-    const n = vs.picks.length, min = poll.minVotes || 1;
+    const ranked = poll.style === 'ranked', n = vs.picks.length, min = poll.minVotes || 1;
+    $$('.crow').forEach(el => { const i = vs.picks.indexOf(el.dataset.id); el.classList.toggle('sel', i >= 0); $('.ccheck', el).textContent = i < 0 ? '' : ranked ? ord(i) : '✓'; });
+    $('#slots').innerHTML = Array.from({length: poll.maxVotes}, (_, i) => { const c = cand(vs.picks[i]);
+      return c ? `<div class="slot full" data-rm="${esc(c.id)}"><div class="slot-x">✕</div>${avatar({...c, idx: cidx(c)}, poll, 36)}<div class="sn">${esc(c.name)}</div><div class="sl">${ranked ? ord(i) : '✓'}</div></div>`
+               : `<div class="slot"><div class="slot-empty">${ranked ? ord(i) : '＋'}</div><div class="sl">${i < min ? '*' : ''}</div></div>`; }).join('');
+    $('#tcount').textContent = `${n}/${poll.maxVotes}`;
     $('#vcount').textContent = `${n}/${poll.maxVotes}`;
     $('.ringbox .fg').setAttribute('stroke-dasharray', `${n / poll.maxVotes * 100} 100`);
     $('#vhint').textContent = n < min ? T('atLeast', {n: min}) : n < poll.maxVotes ? T('canMore') : T('ready');
-    $('#vsubmit').disabled = n < min;
+    $('#vcont').disabled = n < min;
+  }
+  function renderReview(m){
+    if ((vs.picks.length || 0) < (poll.minVotes || 1)) { vs.step = 'pick'; return renderMain(); }
+    m.innerHTML = `<div class="card" style="max-width:560px;margin:0 auto 16px">${stepsBar(2)}<h2>${T('step3')}</h2>
+      <div class="small muted">${T('name')}: <b>${esc(vs.name)}</b>${extraTxt()}</div><div id="rvlist" style="margin:10px 0"></div>
+      ${poll.style === 'ranked' && vs.picks.length > 1 ? `<p class="small muted">${T('reorderHint')}</p>` : ''}<p class="small muted">${T('cantChange')}</p></div>
+      <div class="sticky"><button class="btn big" id="vedit">← ${T('editPicks')}</button><span class="spacer"></span><button class="btn primary big" id="vsubmit">✔ ${T('submit')}</button></div>`;
+    const renderRv = () => {
+      const ranked = poll.style === 'ranked', last = vs.picks.length - 1;
+      $('#rvlist').innerHTML = vs.picks.map((cid, i) => { const c = cand(cid); return `<div class="rv"><span class="ordb">${ranked ? ord(i) : '✓'}</span>${avatar({...c, idx: cidx(c)}, poll, 40)}<div style="flex:1;min-width:0"><b>${esc(c.name)}</b>${ranked ? `<div class="small muted">+${Math.max(1, poll.maxVotes - i)} ${T('pts')}</div>` : ''}</div>${ranked && last > 0 ? `<button class="btn icon" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn icon" data-down="${i}" ${i === last ? 'disabled' : ''}>↓</button>` : ''}</div>`; }).join('');
+    };
+    $('#rvlist').onclick = e => { const u = e.target.closest('[data-up]'), d = e.target.closest('[data-down]'); const p = vs.picks;
+      if (u) { const i = +u.dataset.up; [p[i - 1], p[i]] = [p[i], p[i - 1]]; } else if (d) { const i = +d.dataset.down; [p[i + 1], p[i]] = [p[i], p[i + 1]]; } else return; buzz(8); renderRv(); };
+    $('#vedit').onclick = () => { buzz(5); vs.step = 'pick'; renderMain(); };
+    $('#vsubmit').onclick = submit;
+    renderRv();
   }
   async function submit(){
-    buzz(8);
-    const list = vs.picks.map((cid, i) => { const c = poll.candidates.find(x => x.id === cid); return `<div class="chip">${avatar({...c, idx: poll.candidates.indexOf(c)}, poll, 26)}${poll.style==='ranked'?`<b>${ord(i)}</b>`:''} ${esc(c.name)}</div>`; }).join('');
-    if (!await confirmBox(T('confirmTitle'), `<p class="muted small">${T('name')}: <b>${esc(vs.name)}</b>${vs.extra?` · ${esc(vs.extra)}`:''}</p>${list}<p class="small muted">${T('cantChange')}</p>`, T('submit'))) return;
-    const btn = $('#vsubmit'); if (btn) { btn.disabled = true; btn.textContent = T('sending'); }
+    const btn = $('#vsubmit'); btn.disabled = true; btn.textContent = T('sending');
     const vid = voteDocId(vs.name, vs.extra);
     try {
       await DB.castVote(id, vid, {name: vs.name, nameKey: vid, extra: vs.extra, choices: [...vs.picks], deviceId});
       localStorage.setItem(KEY, JSON.stringify({id: vid, name: vs.name, choices: vs.picks, at: Date.now()}));
+      const h = getHistory(); h.unshift({pollId: id, title: poll.title, at: Date.now(), name: vs.name, extra: vs.extra, style: poll.style, choices: vs.picks.map(cid => cand(cid)?.name || '')});
+      localStorage.setItem('vs_history', JSON.stringify(h.slice(0, 200)));
       vs.step = 'done'; renderMain(); renderResults(); window.scrollTo({top: 0, behavior: 'smooth'});
       buzz([20, 60, 40]); confetti(); toast(T('submitted'));
     } catch (e) {
@@ -866,13 +986,13 @@ function viewVote(id){
       if (e.message === 'DUPLICATE') toast(T('dupVoted', {n: esc(vs.name)}));
       else if (e.message === 'CLOSED') toast(T('notOpen'));
       else toast(T('submitFail') + ': ' + esc(e.code || e.message));
-      if (btn) { btn.textContent = T('submit'); updatePicks(); }
+      btn.disabled = false; btn.textContent = '✔ ' + T('submit');
     }
   }
   function renderResults(){
     const st = pollState(poll), voted = !!getMine() || vs.step === 'done';
-    const can = state.user?.isAdmin || (poll.showResults === 'after_vote' && (voted || st === 'closed')) || (poll.showResults === 'after_close' && st === 'closed');
-    if (!can || st === 'draft' || st === 'upcoming') {
+    const can = isAdmin() || (poll.showResults === 'after_vote' && (voted || st === 'closed')) || (poll.showResults === 'after_close' && st === 'closed');
+    if (!can || st === 'draft' || st === 'upcoming' || (st === 'open' && ['pick', 'review'].includes(vs.step) && !isAdmin())) {
       rp.reset();
       if ((voted || st === 'closed') && st !== 'upcoming' && st !== 'draft') $('#vres').innerHTML = `<div class="card center small muted">${poll.showResults==='after_close'?T('resultsAfterClose'):T('resultsByOrg')}</div>`;
       return;
@@ -880,45 +1000,102 @@ function viewVote(id){
     if (!$('#vres .rp')) rp.reset();
     rp.update(poll, votes, st === 'closed' ? T('finalResults') : T('liveResults'));
   }
-  backHook = () => { if (vs.step === 'pick') { vs.step = 'name'; renderMain(); return true; } return false; };
-  langHook = () => { if (!poll) return; renderTop(); renderMain(); rp.reset(); if (votesLoaded) renderResults(); };
-  cleanup.push(DB.watchPoll(id, p => {
-    if (!p) { app.innerHTML = `<div class="card center"><h2>${T('notFound')}</h2><a class="btn" href="#/">← ${T('home')}</a></div>`; return; }
+  const tick = () => { if (poll && pollState(poll) !== lastSt) { renderMain(); renderResults(); } };
+  tickFns.push(tick);
+  backHook = () => { if (vs.step === 'review') { vs.step = 'pick'; renderMain(); renderResults(); return true; } if (vs.step === 'pick') { vs.step = 'name'; renderMain(); renderResults(); return true; } return false; };
+  langHook = () => { if (!poll) return; renderMain(); rp.reset(); if (votesLoaded) renderResults(); };
+  subs.push(DB.watchPoll(id, p => {
+    if (!p || (!p.live && !isAdmin())) { if (!embedded) app.innerHTML = `<div class="card center"><img src="logo.png" class="wait-panda" alt=""><h2>${T('notAvail')}</h2><a class="btn primary" href="#/">${T('home')}</a></div>`; poll = null; return; }
     const first = !poll; poll = p;
-    if (!$('#vtop')) return;
-    renderTop();
-    if (first || vs.step !== 'pick' || pollState(poll) !== lastSt) renderMain();
+    if (!$('#vtop')) app.innerHTML = `<div id="vprev"></div><div id="vtop"></div><div id="vmain"></div><div id="vres"></div>`;
+    if (first || !['pick', 'review'].includes(vs.step) || pollState(poll) !== lastSt) { renderMain(); } else renderTop();
     if (votesLoaded) renderResults();
   }));
-  cleanup.push(DB.watchVotes(id, v => {
+  subs.push(DB.watchVotes(id, v => {
     votes = v; const firstLoad = !votesLoaded; votesLoaded = true;
     if (!poll || !$('#vtop')) return;
     if (firstLoad && getMine()) renderMain();
     renderResults();
   }));
-  tickFns.push(() => { if (poll && pollState(poll) !== lastSt) { renderTop(); renderMain(); renderResults(); } });
+  // step changes may hide/show results
+  const _rm = renderMain; renderMain = function(){ _rm(); if (poll && votesLoaded) renderResults(); };
+  return () => { subs.forEach(f => { try { f(); } catch {} }); tickFns = tickFns.filter(f => f !== tick); rp.reset(); };
 }
 
-/* ---------------- ADMIN LIST ---------------- */
-function viewAdmin(){
-  app.innerHTML = `<div class="row between" style="margin-bottom:14px"><h1 style="margin:0">${T('votings')}</h1><div class="row" style="gap:6px">${DB.mode==='demo'?`<button class="btn" id="rsd">↺ ${T('resetDemo')}</button>`:''}<a class="btn primary" href="#/edit/new">＋ ${T('newVoting')}</a></div></div><div id="alist" class="grid"><div class="loading">${T('loading')}</div></div>`;
-  if ($('#rsd')) $('#rsd').onclick = async () => { if (await confirmBox(T('resetQ'), T('resetBody'), T('reset'), true)) DB.resetDemo(); };
-  let polls = [];
+/* ---------------- MY VOTING HISTORY (this device) ---------------- */
+function viewMyVotes(){
   const render = () => {
-    const list = [...polls].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    $('#alist').innerHTML = list.length ? list.map(p => { const e = encodeURIComponent(p.id); return `<div class="card"><div class="row between">${badge(pollState(p))}<span class="small muted">${p.style==='ranked'?T('ranked'):T('equal')} · ${T('max')} ${p.maxVotes}</span></div>
-      <h2 style="margin:12px 0 4px">${esc(p.title)}</h2><div class="small muted">${p.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')} · ${(p.candidates||[]).length} ${T('choicesW')}</div>
-      <div class="small muted" style="margin:6px 0">🕒 ${fmtDT(p.openAt)} → ${fmtDT(p.closeAt)}</div><div class="small">${timeInfo(p)}</div>
-      <div class="scrollx" style="margin-top:auto;padding-top:12px"><a class="btn primary" href="#/live/${e}">📊 ${T('live')}</a><a class="btn" href="#/edit/${e}">✏️ ${T('edit')}</a><a class="btn" href="#/report/${e}">📄 ${T('report')}</a><button class="btn icon" data-dup="${esc(p.id)}" title="${T('duplicate')}">⧉</button><button class="btn icon danger" data-del="${esc(p.id)}" title="${T('del')}">🗑</button></div></div>`; }).join('')
-      : `<div class="card center"><div class="bigicon">🗳️</div><p class="muted">${T('noVotings')}</p><a class="btn primary" href="#/edit/new">${T('createFirst')}</a></div>`;
-    paintCountdowns();
+    const h = getHistory();
+    app.innerHTML = `<div class="row between" style="margin-bottom:12px"><h1 style="margin:0">📜 ${T('myHistory')}</h1>${h.length ? `<button class="btn danger" id="clr">${T('clearHistory')}</button>` : ''}</div>
+      ${h.length ? h.map(x => `<div class="card"><div class="small muted">${fmtDT(x.at)}</div><h2 style="margin:4px 0">${esc(x.title)}</h2><div class="small">${T('votedAs', {n: esc(x.name)})}${x.extra ? ' · ' + esc(x.extra) : ''}</div><div style="margin-top:8px">${(x.choices || []).map((c, i) => `<span class="chip" style="padding-left:10px">${x.style === 'ranked' ? `<b>${ord(i)}</b>` : '✓'} ${esc(c)}</span>`).join('')}</div></div>`).join('')
+        : `<div class="card center"><img src="logo.png" class="wait-panda" alt=""><p class="muted">${T('myHistoryEmpty')}</p><a class="btn primary" href="#/">${T('home')}</a></div>`}`;
+    if ($('#clr')) $('#clr').onclick = async () => { if (await confirmBox(T('clearQ'), '', T('clearHistory'), true)) { localStorage.removeItem('vs_history'); render(); } };
   };
+  render(); langHook = render;
+}
+
+/* ---------------- ADMIN LIST (Shown / All / History) ---------------- */
+function viewAdmin(){
+  let polls = [], tab = localStorage.getItem('vs_atab') || 'all', q = '';
+  const vmap = {}, vsubs = {};
+  app.innerHTML = `<div class="row between" style="margin-bottom:12px"><h1 style="margin:0">${T('votings')}</h1><div class="row" style="gap:6px">${DB.mode==='demo'?`<button class="btn icon" id="rsd" title="${T('resetDemo')}">↺</button>`:''}<a class="btn primary" href="#/edit/new">＋ ${T('newVoting')}</a></div></div>
+    <div class="card small" id="shownInfo" style="padding:12px 14px"></div>
+    <div class="seg" id="atabs" style="display:flex;margin-bottom:12px">${['shown','all','history'].map(k => `<button data-t="${k}" style="flex:1">${T('tab_' + k)}</button>`).join('')}</div>
+    <div id="hbar"></div><div id="alist" class="grid"><div class="loading">${T('loading')}</div></div>`;
+  if ($('#rsd')) $('#rsd').onclick = async () => { if (await confirmBox(T('resetQ'), T('resetBody'), T('reset'), true)) DB.resetDemo(); };
+  $('#atabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; localStorage.setItem('vs_atab', tab); buzz(5); renderTabs(); renderList(); };
+  cleanup.push(() => Object.values(vsubs).forEach(f => { try { f(); } catch {} }));
+  function renderTabs(){
+    $$('#atabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    $('#hbar').innerHTML = tab === 'history' ? `<div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><input id="hq" placeholder="🔍 ${T('searchVoting')}" value="${esc(q)}" style="flex:1"><button class="btn" id="hexp">${T('exportHistory')}</button></div>` : '';
+    if ($('#hq')) { $('#hq').oninput = e => { q = e.target.value.toLowerCase().trim(); renderList(); }; $('#hexp').onclick = exportHistory; }
+  }
+  const histList = () => polls.filter(p => pollState(p) === 'closed').sort((a, b) => (b.closeAt || 0) - (a.closeAt || 0));
+  function summary(p){
+    const v = vmap[p.id]; if (!v) return `<div class="small muted" style="margin-top:8px">${T('loading')}</div>`;
+    const t = tally(p, v);
+    const win = t.winners.length ? t.winners.map(w => esc(w.name)).join(' & ') : T('noVotesRecv');
+    return `<div class="winner" style="padding:10px 12px;margin:10px 0 0"><div style="font-weight:800">🏆 ${win}</div><div class="small">${T('votersPicks', {n: t.voters, s: t.selections})}${t.winners.length ? ` · ${t.winners[0].votes} ${T('votesW')}${t.ranked ? ', ' + t.winners[0].points + ' ' + T('pointsW') : ''}` : ''}</div></div>`;
+  }
+  function card(p){
+    const e = encodeURIComponent(p.id), hist = tab === 'history';
+    return `<div class="card"><div class="row between">${badge(pollState(p))}${p.live ? `<span class="badge open">👁 ${T('liveBadge')}</span>` : `<span class="badge">🙈 ${T('hiddenBadge')}</span>`}</div>
+      <h2 style="margin:12px 0 4px">${esc(p.title)}</h2><div class="small muted">${p.type==='people'?'👤 '+T('people'):'🏷️ '+T('items')} · ${p.style==='ranked'?T('ranked'):T('equal')} · ${T('max')} ${p.maxVotes}</div>
+      <div class="small muted" style="margin:4px 0">🕒 ${fmtDT(p.openAt)} → ${fmtDT(p.closeAt)}</div>${hist ? '' : `<div class="small">${timeInfo(p)}</div>`}
+      ${hist ? summary(p) : ''}
+      <div class="showrow" data-live="${esc(p.id)}"><span>👁 ${T('showVoters')}</span><span class="switch ${p.live ? 'on' : ''}"></span></div>
+      <div class="scrollx" style="margin-top:auto;padding-top:12px"><a class="btn ${hist ? '' : 'primary'}" href="#/live/${e}">📊 ${T('live')}</a>${hist ? `<a class="btn primary" href="#/report/${e}">📄 ${T('report')}</a>` : `<a class="btn" href="#/edit/${e}">✏️ ${T('edit')}</a><a class="btn" href="#/report/${e}">📄 ${T('report')}</a>`}<button class="btn icon" data-dup="${esc(p.id)}" title="${T('duplicate')}">⧉</button><button class="btn icon danger" data-del="${esc(p.id)}" title="${T('del')}">🗑</button></div></div>`;
+  }
+  function renderList(){
+    const shown = polls.filter(p => p.live && p.status !== 'draft');
+    $('#shownInfo').innerHTML = `<b>${shown.length ? '👁 ' + T('shownCount', {n: shown.length}) : '🙈 ' + T('shownNone')}</b><div class="muted" style="margin-top:2px">${T('showToVotersHelp')}</div>`;
+    let list;
+    if (tab === 'shown') list = polls.filter(p => p.live).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    else if (tab === 'history') {
+      list = histList().filter(p => !q || p.title.toLowerCase().includes(q));
+      list.slice(0, 60).forEach(p => { if (vsubs[p.id]) return; vsubs[p.id] = () => {}; let first = true; const un = DB.watchVotes(p.id, v => { vmap[p.id] = v; if (!first && tab === 'history') renderList(); }); first = false; vsubs[p.id] = un; });
+    } else list = [...polls].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $('#alist').innerHTML = list.length ? list.map(card).join('')
+      : `<div class="card center"><img src="logo.png" class="wait-panda" alt=""><p class="muted">${tab === 'history' ? T('noHistory') : tab === 'shown' ? T('shownNone') : T('noVotings')}</p>${tab === 'all' ? `<a class="btn primary" href="#/edit/new">${T('createFirst')}</a>` : ''}</div>`;
+    paintCountdowns();
+  }
+  function exportHistory(){
+    const qv = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const rows = [[T('csvVoting'), T('csvType'), T('style'), T('csvOpened'), T('csvClosed'), T('kvVoters'), T('csvWinner'), T('csvWinVotes')]];
+    histList().forEach(p => { const v = vmap[p.id] || []; const t = tally(p, v);
+      rows.push([p.title, p.type === 'people' ? T('people') : T('items'), p.style === 'ranked' ? T('ranked') : T('equal'), fmtDT(p.openAt), fmtDT(p.closeAt), t.voters, t.winners.map(w => w.name).join(' & '), t.winners[0] ? (t.ranked ? t.winners[0].points + ' ' + T('pointsW') : t.winners[0].votes) : 0]); });
+    const blob = new Blob(['﻿' + rows.map(r => r.map(qv).join(',')).join('\r\n')], {type: 'text/csv'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'PandaVote history.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
   $('#alist').onclick = async e => {
-    const dup = e.target.closest('[data-dup]'), del = e.target.closest('[data-del]');
-    if (dup) { const p = clone(polls.find(x => x.id === dup.dataset.dup)); p.id = uid(); p.title += T('copySuffix'); p.status = 'draft'; p.createdAt = Date.now(); await DB.savePoll(p); toast(T('dupDone')); }
+    const lv = e.target.closest('[data-live]'), dup = e.target.closest('[data-dup]'), del = e.target.closest('[data-del]');
+    if (lv) { const p = polls.find(x => x.id === lv.dataset.live); buzz(10); $('.switch', lv).classList.toggle('on'); await DB.savePoll({...p, live: !p.live}); toast(!p.live ? '👁 ' + T('shownT') : '🙈 ' + T('hiddenT')); }
+    if (dup) { const p = clone(polls.find(x => x.id === dup.dataset.dup)); p.id = uid(); p.title += T('copySuffix'); p.status = 'auto'; p.live = false; p.createdAt = Date.now(); const now = Date.now(); const len = Math.max(3600e3, (p.closeAt - p.openAt) || 86400e3); p.openAt = roundMin(now); p.closeAt = p.openAt + len; await DB.savePoll(p); toast(T('dupDone')); }
     if (del) { const p = polls.find(x => x.id === del.dataset.del); if (await confirmBox(T('delQ'), T('delBody', {t: esc(p.title)}), T('del'), true)) { await DB.deletePoll(p.id); toast(T('deleted')); } }
   };
-  cleanup.push(DB.watchPolls(x => { polls = x; render(); }));
+  renderTabs();
+  cleanup.push(DB.watchPolls(x => { polls = x; renderList(); }));
+  langHook = () => route();
 }
 
 /* ---------------- EDITOR ---------------- */
@@ -931,7 +1108,7 @@ function viewEdit(id){
   const isNew = id === 'new', now = Date.now();
   const opt = (v, cur, label) => `<option value="${v}" ${String(v)===String(cur)?'selected':''}>${label}</option>`;
   let p = null, voteCount = 0;
-  if (isNew) { p = {id: uid(), title:'', description:'', type:'item', style:'equal', maxVotes:3, minVotes:1, openAt: roundMin(now), closeAt: roundMin(now) + 24*3600e3, status:'auto', showResults:'after_vote', extraLabel:'', extraRequired:false, oneVotePerDevice:true, candidates:[{id:uid(),name:'',desc:'',photo:''},{id:uid(),name:'',desc:'',photo:''}], createdAt: now}; render(); }
+  if (isNew) { p = {id: uid(), title:'', description:'', type:'item', style:'equal', maxVotes:3, minVotes:1, openAt: roundMin(now), closeAt: roundMin(now) + 24*3600e3, status:'auto', live:false, showResults:'after_vote', extraLabel:'', extraRequired:false, oneVotePerDevice:true, candidates:[{id:uid(),name:'',desc:'',photo:''},{id:uid(),name:'',desc:'',photo:''}], createdAt: now}; render(); }
   else {
     app.innerHTML = `<div class="loading">${T('loading')}</div>`;
     cleanup.push(DB.watchPoll(id, x => { if (p) return; if (!x) { app.innerHTML = `<div class="card">${T('notFound')}. <a href="#/admin">${T('back')}</a></div>`; return; } p = x; render(); }));
@@ -942,7 +1119,7 @@ function viewEdit(id){
     p.title = $('#f-title').value.trim(); p.description = $('#f-desc').value.trim(); p.type = $('#f-type').value;
     p.style = $('#f-style').value; p.showResults = $('#f-show').value; p.maxVotes = +$('#f-max').value; p.minVotes = Math.min(+$('#f-min').value, p.maxVotes);
     p.openAt = new Date($('#f-open').value).getTime(); p.closeAt = new Date($('#f-close').value).getTime(); p.status = $('#f-status').value;
-    p.extraLabel = $('#f-extra').value.trim(); p.extraRequired = $('#f-extrareq').checked; p.oneVotePerDevice = $('#f-device').checked;
+    p.extraLabel = $('#f-extra').value.trim(); p.extraRequired = $('#f-extrareq').checked; p.oneVotePerDevice = $('#f-device').checked; p.live = $('#f-live').checked;
   }
   langHook = () => { if (p) { readForm(); render(); } };
   function render(){
@@ -963,6 +1140,8 @@ function viewEdit(id){
       <div class="two"><div><label>${T('opens')}</label><input type="datetime-local" id="f-open" value="${p.openAt?toLocalInput(p.openAt):''}"></div><div><label>${T('closes')}</label><input type="datetime-local" id="f-close" value="${p.closeAt?toLocalInput(p.closeAt):''}"></div></div>
       <div class="small muted" style="margin-top:10px">${T('quickLen')}</div><div class="scrollx" style="margin-top:6px">${[['l30m',.5],['l1h',1],['l1d',24],['l3d',72],['l1w',168]].map(([l,h])=>`<button class="btn icon small" data-len="${h}">${T(l)}</button>`).join('')}</div>
       <label>${T('status')}</label><select id="f-status">${opt('auto',p.status,T('optAuto'))}${opt('open',p.status,T('optOpen'))}${opt('closed',p.status,T('optClosed'))}${opt('draft',p.status,T('optDraft'))}</select>
+      <label class="showrow" style="margin-top:14px"><span>👁 ${T('showVoters')}</span><input type="checkbox" id="f-live" ${p.live?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
+      <p class="small muted" style="margin-bottom:0">${T('showToVotersHelp')}</p>
     </div>
     <div class="card"><h2>${T('s4')}</h2>
       <p class="small muted" style="margin-top:0">${T('voterNote')}</p>
@@ -1021,7 +1200,7 @@ function viewEdit(id){
     const names = p.candidates.map(c => c.name.toLowerCase()); if (new Set(names).size !== names.length) return err(T('errDup'));
     if (JSON.stringify(p).length > 900000) return err(T('errBig'));
     const btn = $('#fsave'); btn.disabled = true; btn.textContent = T('saving');
-    try { await DB.savePoll(p); buzz(10); toast(T('saved')); location.hash = '#/live/' + encodeURIComponent(p.id); }
+    try { await DB.savePoll(p); buzz(10); toast(p.live ? T('saved') : T('savedHidden')); location.hash = '#/live/' + encodeURIComponent(p.id); }
     catch (e) { btn.disabled = false; btn.textContent = '💾 ' + T('save'); err(T('saveFail') + ': ' + (e.code || e.message)); }
   }
 }
@@ -1048,7 +1227,9 @@ function viewLive(id){
     if (st === 'open' || st === 'upcoming') btns.push(`<button class="btn danger" data-s="closed">${T('closeNow')}</button>`);
     if (poll.status !== 'auto') btns.push(`<button class="btn" data-s="auto">${T('followSched')}</button>`);
     $('#ltop').innerHTML = `<div class="card"><div class="row" style="gap:8px">${badge(st)}<span class="small muted">${poll.style==='ranked'?T('ranked'):T('equal')} · ${T('max')} ${poll.maxVotes}</span></div><h1 style="margin:8px 0 2px">${esc(poll.title)}</h1><div class="small muted">🕒 ${fmtDT(poll.openAt)} → ${fmtDT(poll.closeAt)}</div>
-      <div class="scrollx" style="margin-top:12px">${btns.join('')}<a class="btn" href="#/edit/${encodeURIComponent(id)}">✏️ ${T('edit')}</a><a class="btn primary" href="#/report/${encodeURIComponent(id)}">${T('finalReport')}</a></div></div>`;
+      <div class="scrollx" style="margin-top:12px">${btns.join('')}<a class="btn" href="#/edit/${encodeURIComponent(id)}">✏️ ${T('edit')}</a><a class="btn primary" href="#/report/${encodeURIComponent(id)}">${T('finalReport')}</a></div>
+      <div class="showrow" id="ltgl"><span>👁 ${T('showVoters')}</span><span class="switch ${poll.live?'on':''}"></span></div></div>`;
+    $('#ltgl').onclick = async () => { buzz(10); $('#ltgl .switch').classList.toggle('on'); await DB.savePoll({...poll, live: !poll.live}); toast(!poll.live ? '👁 ' + T('shownT') : '🙈 ' + T('hiddenT')); };
     $$('[data-s]').forEach(b => b.onclick = async () => {
       const s = b.dataset.s; buzz(8);
       if (s === 'closed' && !await confirmBox(T('closeQ'), T('closeBody'), T('closeBtn'), true)) return;

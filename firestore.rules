@@ -18,11 +18,12 @@ service cloud.firestore {
           return get(/databases/$(database)/documents/polls/$(pollId)).data;
         }
         // Open = forced open by admin, OR scheduled and inside open/close time
+        // Admin must switch on "Show to voters" (live) AND voting must be open
         function isOpen() {
-          return poll().status == 'open'
+          return poll().live == true && (poll().status == 'open'
             || (poll().status == 'auto'
                 && request.time >= poll().openAt
-                && request.time <= poll().closeAt);
+                && request.time <= poll().closeAt));
         }
 
         allow read: if true;
