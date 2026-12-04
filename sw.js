@@ -1,6 +1,6 @@
 // PandaVote service worker — makes the app installable and opens fast.
 // Votes always go live to Firebase (never cached).
-const CACHE = 'vs-v5-5';
+const CACHE = 'vs-v5-6';
 const SHELL = ['./', './index.html', './manifest.json', './logo.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const CDN = /cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|www\.gstatic\.com\/firebasejs/;
 

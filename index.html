@@ -193,6 +193,8 @@ input.bigname{font-size:19px;font-weight:700;text-align:center;padding:14px}
 .tipdots{display:flex;gap:5px;margin-top:8px}.tipdots i{width:6px;height:6px;border-radius:9px;background:var(--line);transition:.3s}.tipdots i.on{width:18px;background:var(--accent)}
 .gamebox{min-height:120px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(180deg,var(--soft),transparent);overflow:hidden}
 .gamebox canvas{display:block}
+.realnote{background:#fef3c7;color:#78350f;border-radius:12px;padding:9px 12px;margin:10px 0 2px;line-height:1.4}
+[data-theme=dark] .realnote{background:#422006;color:#fde68a}
 /* toast, modal, sheet */
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d1f2c;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translateX(-50%)}
@@ -269,7 +271,7 @@ const FIREBASE_CONFIG = {
   appId: "1:576889030335:web:d431fa8ba7adb8bcdaa80a",
   measurementId: "G-F019HJ2EGQ"
 };
-const APP_VERSION = "v5.5";
+const APP_VERSION = "v5.6";
 const ADMIN_EMAILS = ["za147037@gmail.com", "zulfa37z@gmail.com"];
 
 /* ---------------- language ---------------- */
@@ -419,6 +421,11 @@ Object.assign(DICT.en, {
   showToVotersHelp:'Only votings switched on here are shown to voters. If only one is on, voters go straight into it.',
   savedHidden:'Saved — switch on "Show to voters" when you want it live.', csvType:'Type', csvOpened:'Opened', csvClosed:'Closed', csvWinner:'Winner', csvWinVotes:'Winner votes / points',
   dupDone:'Duplicated (hidden from voters)',
+  nameReal:'⚠️ Please use your <b>real full name</b> (e.g. Siti Aminah binti Ahmad). Votes with fake names or nicknames may be removed by the organiser.',
+  nameShort:'Name is too short.', nameDigits:'Names cannot contain numbers.', nameChars:'Please use letters only.', nameTwo:'Please enter your full name (at least 2 words).', nameFake:'Please enter your real name.',
+  confirmReal:'I confirm this is my real name', mustConfirm:'Please tick the box to confirm this is your real name.',
+  anotherQ:'Vote for another person?', anotherBody:'This phone can be used for <b>{n}</b> more vote(s). The next person must enter <b>their own real name</b>.', anotherBodyU:'The next person must enter <b>their own real name</b>.',
+  yes:'Yes', no:'No', nextVoter:'Next person: enter your real name',
   deviceLimit:'Votes allowed per phone/device', unlimited:'Unlimited', deviceUsed:'This phone has used {u} of {l} votes.', deviceUsedU:'This phone has cast {u} vote(s).', voteAnother:'Vote for another person', deviceFull:'This phone has reached its vote limit.', deviceHelp:'e.g. 2 = two people can vote using the same phone (each with their own name).'
 });
 Object.assign(DICT.ms, {
@@ -434,6 +441,11 @@ Object.assign(DICT.ms, {
   showToVotersHelp:'Hanya undian yang dihidupkan di sini dipaparkan kepada pengundi. Jika hanya satu, pengundi terus masuk ke undian itu.',
   savedHidden:'Disimpan — hidupkan "Papar kepada pengundi" apabila mahu dipaparkan.', csvType:'Jenis', csvOpened:'Dibuka', csvClosed:'Ditutup', csvWinner:'Pemenang', csvWinVotes:'Undi / mata pemenang',
   dupDone:'Disalin (disembunyikan daripada pengundi)',
+  nameReal:'⚠️ Sila guna <b>nama penuh sebenar</b> anda (cth. Siti Aminah binti Ahmad). Undian dengan nama palsu atau nama gelaran boleh dibuang oleh penganjur.',
+  nameShort:'Nama terlalu pendek.', nameDigits:'Nama tidak boleh mengandungi nombor.', nameChars:'Sila guna huruf sahaja.', nameTwo:'Sila masukkan nama penuh (sekurang-kurangnya 2 perkataan).', nameFake:'Sila masukkan nama sebenar anda.',
+  confirmReal:'Saya sahkan ini nama sebenar saya', mustConfirm:'Sila tandakan kotak untuk mengesahkan ini nama sebenar anda.',
+  anotherQ:'Undi untuk orang lain?', anotherBody:'Telefon ini boleh digunakan untuk <b>{n}</b> undian lagi. Orang seterusnya mesti memasukkan <b>nama sebenar sendiri</b>.', anotherBodyU:'Orang seterusnya mesti memasukkan <b>nama sebenar sendiri</b>.',
+  yes:'Ya', no:'Tidak', nextVoter:'Orang seterusnya: masukkan nama sebenar',
   deviceLimit:'Undian dibenarkan setiap telefon/peranti', unlimited:'Tanpa had', deviceUsed:'Telefon ini telah guna {u} daripada {l} undian.', deviceUsedU:'Telefon ini telah membuat {u} undian.', voteAnother:'Undi untuk orang lain', deviceFull:'Telefon ini telah mencapai had undian.', deviceHelp:'cth. 2 = dua orang boleh mengundi menggunakan telefon yang sama (dengan nama masing-masing).'
 });
 let lang = localStorage.getItem('vs_lang') || ((navigator.language || '').toLowerCase().startsWith('ms') ? 'ms' : 'en');
@@ -887,7 +899,7 @@ function bindLobby(){
     if (taps % 10 === 0) { confetti(); buzz([20, 40, 20]); }
   };
   // name
-  const save = () => { const n = $('#lname').value.trim().replace(/\s+/g, ' '); if (n.length < 2) { buzz([30, 40, 30]); return toast(T('enterName')); }
+  const save = () => { const bad = checkRealName($('#lname').value); if (bad) { buzz([30, 40, 30]); return toast(T(bad)); } const n = tidyName($('#lname').value); $('#lname').value = n;
     const me = (() => { try { return JSON.parse(localStorage.getItem('vs_me')) || {}; } catch { return {}; } })();
     localStorage.setItem('vs_me', JSON.stringify({...me, name: n})); $('#lready').innerHTML = LT('readyOk', {n: esc(n)}); buzz(10); $('#lname').blur(); };
   $('#lsave').onclick = save; $('#lname').onkeydown = e => { if (e.key === 'Enter') save(); };
@@ -947,6 +959,28 @@ function startGame(box, replay){
 
 /* ---------------- VOTER HUB (home) ---------------- */
 const devLimit = p => (p.deviceLimit ?? 2);
+const FAKE_WORDS = ['test','testing','tester','abc','abcd','asdf','qwerty','admin','anonymous','anon','nobody','unknown','none','null','user','guest','xxx','someone','name','nama','saya','tiada','entah','hello','hi','lol','haha','hehe','dummy','sample','contoh','no'];
+const STRONG_FAKE = ['test','testing','tester','anonymous','anon','nobody','unknown','guest','dummy','admin','asdf','qwerty','null','undefined','xxx'];
+function tidyName(n){
+  return n.trim().replace(/\s+/g, ' ').toLowerCase()
+    .replace(/(^|[\s\-'.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(Bin|Binti|Bte|Bt|Bn|Dan|Van|De|Al)\b/g, x => x.toLowerCase());
+}
+function checkRealName(raw){
+  const n = (raw || '').trim().replace(/\s+/g, ' ');
+  if (n.length < 3) return 'nameShort';
+  if (/\d/.test(n)) return 'nameDigits';
+  if (!/^[\p{L}\p{M}\s.'@\-]+$/u.test(n)) return 'nameChars';
+  const cjk = /[\u3400-\u9fff\uac00-\ud7af]/.test(n);
+  const words = n.split(' ').filter(w => w.replace(/[.'@\-]/g, '').length >= 2);
+  if (!cjk && words.length < 2) return 'nameTwo';
+  const low = n.toLowerCase().split(' ');
+  const clean = low.map(w => w.replace(/[.'@\-]/g, ''));
+  if (clean.every(w => FAKE_WORDS.includes(w)) || clean.some(w => STRONG_FAKE.includes(w))) return 'nameFake';
+  if (/(\p{L})\1{2,}/iu.test(n.replace(/\s/g, ''))) return 'nameFake';
+  return '';
+}
+function yesNo(title, body){ $('#toast').classList.remove('show'); return new Promise(res => { modal(`<div class="center"><img src="logo.png" alt="" style="width:90px"><h2 style="margin:8px 0">${title}</h2><p class="muted">${body}</p></div><div class="row" style="flex-wrap:nowrap;margin-top:14px"><button class="btn big" data-no style="flex:1;justify-content:center">✕ ${T('no')}</button><button class="btn primary big" data-yes style="flex:1;justify-content:center">✓ ${T('yes')}</button></div>`, m => { m.onclick = e => { if (e.target === m) { closeModal(); res(false); } }; $('[data-no]', m).onclick = () => { closeModal(); res(false); }; $('[data-yes]', m).onclick = () => { closeModal(); res(true); }; }); }); }
 const ORDER = {open: 0, upcoming: 1, closed: 2, draft: 3};
 const liveFor = polls => (polls || []).filter(p => p.live && p.status !== 'draft').sort((a, b) => ORDER[pollState(a)] - ORDER[pollState(b)] || b.openAt - a.openAt);
 function viewHome(){
@@ -1036,12 +1070,7 @@ function mountVote(id, {embedded = false} = {}){
     if (vs.step === 'done' || (vs.step === 'name' && used > 0 && (!vs.another || (lim && used >= lim)))) {
       showingDone = true;
       m.innerHTML = doneHTML(mine || {name: vs.name, choices: vs.picks});
-      const va = $('#vanother'); if (va) va.onclick = () => {
-        const l = devLimit(poll), u = myVotes().length;
-        if (l && u >= l) { buzz([30, 40, 30]); toast(T('deviceFull')); return renderMain(); }
-        buzz(8); vs.step = 'name'; vs.name = ''; vs.extra = ''; vs.picks = []; vs.another = true; renderMain();
-        setTimeout(() => { const n = $('#vname'); if (n) { n.scrollIntoView({behavior: 'smooth', block: 'center'}); n.focus(); } }, 60);
-      };
+      const va = $('#vanother'); if (va) va.onclick = startAnother;
       return;
     }
     if (st === 'closed') { m.innerHTML = `<div class="card center"><div class="bigicon">🔒</div><h2>${T('closedTitle')}</h2><p class="muted small">${poll.status==='closed'?T('closedByOrg'):T('closedOnD',{d:fmtDT(poll.closeAt)})}</p></div>`; return; }
@@ -1049,23 +1078,35 @@ function mountVote(id, {embedded = false} = {}){
     if (vs.step === 'pick') return renderPick(m);
     return renderReview(m);
   }
+  function startAnother(){
+    const l = devLimit(poll), u = myVotes().length;
+    if (l && u >= l) { buzz([30, 40, 30]); toast(T('deviceFull')); return renderMain(); }
+    buzz(8); vs.step = 'name'; vs.name = ''; vs.extra = ''; vs.picks = []; vs.another = true; renderMain();
+    setTimeout(() => { const n = $('#vname'); if (n) { n.scrollIntoView({behavior: 'smooth', block: 'center'}); n.focus(); } }, 60);
+  }
   function renderName(m){
-    m.innerHTML = `<div class="card welcome" style="max-width:520px;margin:0 auto 16px">${stepsBar(0)}<img src="logo.png" class="wlogo" alt=""><h2 class="center" style="margin-bottom:4px">${T('welcomeT')}</h2>
-      <label for="vname">${T('fullName')} *</label><input id="vname" class="bigname" maxlength="80" autocomplete="name" enterkeyhint="next" value="${esc(vs.name)}" placeholder="${T('namePh')}">
+    m.innerHTML = `<div class="card welcome" style="max-width:520px;margin:0 auto 16px">${stepsBar(0)}<img src="logo.png" class="wlogo" alt=""><h2 class="center" style="margin-bottom:4px">${vs.another ? T('nextVoter') : T('welcomeT')}</h2>
+      <div class="realnote small">${T('nameReal')}</div>
+      <label for="vname">${T('fullName')} *</label><input id="vname" class="bigname" maxlength="80" autocomplete="${vs.another ? 'off' : 'name'}" autocapitalize="words" enterkeyhint="next" value="${esc(vs.name)}" placeholder="${T('namePh')}">
+      <div class="small" id="vnameerr" style="color:var(--bad);font-weight:600;min-height:18px;margin-top:4px"></div>
       ${poll.extraLabel ? `<label for="vextra">${esc(poll.extraLabel)}${poll.extraRequired?' *':' '+T('optional')}</label><input id="vextra" maxlength="60" enterkeyhint="go" value="${esc(vs.extra)}">` : ''}
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="vreal"> ${T('confirmReal')}</label>
       <p class="small muted">${T('nameNote')}</p>
       <button class="btn primary big wide" id="vnext">${T('startVoting')} ▶</button></div>`;
     const go = () => {
-      vs.name = $('#vname').value.trim().replace(/\s+/g, ' ');
+      const bad = checkRealName($('#vname').value);
+      if (bad) { buzz([30, 40, 30]); $('#vnameerr').textContent = T(bad); $('#vname').focus(); return toast(T(bad)); }
+      vs.name = tidyName($('#vname').value); $('#vname').value = vs.name;
       vs.extra = ($('#vextra')?.value || '').trim();
-      if (vs.name.length < 2) { buzz([30, 40, 30]); $('#vname').focus(); return toast(T('enterName')); }
+      if (!$('#vreal').checked) { buzz([30, 40, 30]); return toast(T('mustConfirm')); }
       if (poll.extraLabel && poll.extraRequired && !vs.extra) { buzz([30, 40, 30]); return toast(T('fillX', {x: esc(poll.extraLabel)})); }
       if (votes.find(v => v.id === voteDocId(vs.name, vs.extra))) { buzz([30, 40, 30]); return toast(T('alreadyVoted')); }
       if (devLimit(poll) && myVotes().length >= devLimit(poll)) { buzz([30, 40, 30]); renderMain(); return toast(T('deviceFull')); }
-      localStorage.setItem('vs_me', JSON.stringify({name: vs.name, extra: vs.extra}));
+      if (!vs.another) localStorage.setItem('vs_me', JSON.stringify({name: vs.name, extra: vs.extra}));
       buzz(8); vs.step = 'pick'; renderMain(); window.scrollTo({top: 0, behavior: 'smooth'});
     };
-    $('#vname').oninput = e => vs.name = e.target.value;
+    $('#vname').oninput = e => { vs.name = e.target.value; $('#vnameerr').textContent = ''; };
+    $('#vname').onblur = e => { if (!checkRealName(e.target.value)) e.target.value = tidyName(e.target.value); };
     if ($('#vextra')) $('#vextra').oninput = e => vs.extra = e.target.value;
     $('#vnext').onclick = go;
     $$('input', m).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
@@ -1137,6 +1178,11 @@ function mountVote(id, {embedded = false} = {}){
       localStorage.setItem('vs_history', JSON.stringify(h.slice(0, 200)));
       vs.step = 'done'; vs.another = false; renderMain(); renderResults(); window.scrollTo({top: 0, behavior: 'smooth'});
       buzz([20, 60, 40]); confetti(); toast(T('submitted'));
+      const l = devLimit(poll), mv = myVotes(), usedNow = mv.some(v => v.id === vid) ? mv.length : mv.length + 1;
+      if (pollState(poll) === 'open' && (!l || usedNow < l)) setTimeout(async () => {
+        if (vs.step !== 'done' || !$('#vanother')) return;
+        if (await yesNo(T('anotherQ'), l ? T('anotherBody', {n: l - usedNow}) : T('anotherBodyU'))) startAnother();
+      }, 1600);
     } catch (e) {
       buzz([30, 40, 30]);
       if (e.message === 'DUPLICATE') toast(T('dupVoted', {n: esc(vs.name)}));
