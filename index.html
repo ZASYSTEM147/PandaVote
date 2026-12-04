@@ -269,7 +269,7 @@ const FIREBASE_CONFIG = {
   appId: "1:576889030335:web:d431fa8ba7adb8bcdaa80a",
   measurementId: "G-F019HJ2EGQ"
 };
-const APP_VERSION = "v5.4";
+const APP_VERSION = "v5.5";
 const ADMIN_EMAILS = ["za147037@gmail.com", "zulfa37z@gmail.com"];
 
 /* ---------------- language ---------------- */
@@ -993,6 +993,7 @@ function mountVote(id, {embedded = false} = {}){
   const me = (() => { try { return JSON.parse(localStorage.getItem('vs_me')) || {}; } catch { return {}; } })();
   const vs = {step: 'name', name: me.name || '', extra: me.extra || '', picks: [], another: false};
   const myVotes = () => votes.filter(v => v.deviceId === deviceId);
+  let showingDone = false, seenMine = null;
   const KEY = 'vs_voted_' + id;
   const getMine = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   const isAdmin = () => !!state.user?.isAdmin;
@@ -1021,17 +1022,26 @@ function mountVote(id, {embedded = false} = {}){
     return `<div class="card center"><div class="bigicon done-anim">✅</div><h2>${T('thanks', {n: mine.name ? ', ' + esc(mine.name) : ''})}</h2><p class="muted">${T('recorded')}</p><div>${names}</div><!--extra--><a class="btn" href="#/myvotes" style="margin-top:12px">📜 ${T('myHistory')}</a></div>`;
   }
   function renderMain(){
-    renderTop(); updateBack();
+    renderTop(); updateBack(); showingDone = false;
     const st = pollState(poll); lastSt = st;
     let mine = getMine();
-    if (mine && votesLoaded && !votes.find(v => v.id === mine.id)) { localStorage.removeItem(KEY); mine = null; if (vs.step === 'done') vs.step = 'name'; }
+    if (mine && votesLoaded) {
+      if (votes.find(v => v.id === mine.id)) seenMine = mine.id;
+      else if (seenMine === mine.id) { localStorage.removeItem(KEY); mine = null; seenMine = null; if (vs.step === 'done') vs.step = 'name'; } // removed by admin
+    }
     const m = $('#vmain');
     if (st === 'draft') { m.innerHTML = `<div class="card center muted">${T('notPublished')}</div>`; return; }
     if (st === 'upcoming') { m.innerHTML = `<div class="card center"><img src="logo.png" class="wait-panda" alt=""><div class="muted" style="margin-top:8px">${T('opensInBig')}</div><div class="tiles" data-tiles="${poll.openAt}"></div><div class="small muted" style="margin-top:8px">${T('autoOpen', {d: fmtDT(poll.openAt)})}</div></div>`; paintCountdowns(); return; }
     const used = myVotes().length, lim = devLimit(poll);
     if (vs.step === 'done' || (vs.step === 'name' && used > 0 && (!vs.another || (lim && used >= lim)))) {
+      showingDone = true;
       m.innerHTML = doneHTML(mine || {name: vs.name, choices: vs.picks});
-      const va = $('#vanother'); if (va) va.onclick = () => { buzz(8); vs.step = 'name'; vs.name = ''; vs.extra = ''; vs.picks = []; vs.another = true; renderMain(); window.scrollTo({top: 0, behavior: 'smooth'}); };
+      const va = $('#vanother'); if (va) va.onclick = () => {
+        const l = devLimit(poll), u = myVotes().length;
+        if (l && u >= l) { buzz([30, 40, 30]); toast(T('deviceFull')); return renderMain(); }
+        buzz(8); vs.step = 'name'; vs.name = ''; vs.extra = ''; vs.picks = []; vs.another = true; renderMain();
+        setTimeout(() => { const n = $('#vname'); if (n) { n.scrollIntoView({behavior: 'smooth', block: 'center'}); n.focus(); } }, 60);
+      };
       return;
     }
     if (st === 'closed') { m.innerHTML = `<div class="card center"><div class="bigicon">🔒</div><h2>${T('closedTitle')}</h2><p class="muted small">${poll.status==='closed'?T('closedByOrg'):T('closedOnD',{d:fmtDT(poll.closeAt)})}</p></div>`; return; }
@@ -1160,7 +1170,7 @@ function mountVote(id, {embedded = false} = {}){
   subs.push(DB.watchVotes(id, v => {
     votes = v; const firstLoad = !votesLoaded; votesLoaded = true;
     if (!poll || !$('#vtop')) return;
-    if (firstLoad && vs.step === 'name') renderMain();
+    if ((firstLoad && vs.step === 'name') || showingDone) renderMain();
     renderResults();
   }));
   // step changes may hide/show results
