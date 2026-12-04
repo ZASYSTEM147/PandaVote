@@ -271,7 +271,7 @@ const FIREBASE_CONFIG = {
   appId: "1:576889030335:web:d431fa8ba7adb8bcdaa80a",
   measurementId: "G-F019HJ2EGQ"
 };
-const APP_VERSION = "v5.6";
+const APP_VERSION = "v5.8";
 const ADMIN_EMAILS = ["za147037@gmail.com", "zulfa37z@gmail.com"];
 
 /* ---------------- language ---------------- */
@@ -295,7 +295,7 @@ en: {
   onlyAdmins:'Only approved admin accounts can create and manage votings.', demoAdmin:'Enter as demo admin', google:'Sign in with Google', signFail:'Sign-in failed',
   notPublished:'This voting is not published yet.', opensInBig:'Voting opens in', autoOpen:'{d} — this page will open automatically.',
   thanks:'Thank you{n}!', recorded:'Your vote has been recorded.', closedTitle:'Voting has closed', closedByOrg:'Closed by the organiser.', closedOnD:'Closed on {d}.',
-  step1:'Step 1 · Your name', fullName:'Full name', namePh:'Enter your full name', optional:'(optional)',
+  step1:'Step 1 · Your name', fullName:'Full name', namePh:'e.g. Mohamad Ali bin Baba', optional:'(optional)',
   nameNote:'Your name is saved with your vote so the organiser can verify it. Each name can vote once.',
   next:'Next', enterName:'Please enter your name', fillX:'Please fill in {x}', alreadyVoted:'This name has already voted',
   step2:'Step 2 · Choose', votingAs:'Voting as', maxChoices:'Maximum {n} choices. Tap a selected one to remove it.',
@@ -361,7 +361,7 @@ ms: {
   onlyAdmins:'Hanya akaun admin yang diluluskan boleh membuat dan mengurus undian.', demoAdmin:'Masuk sebagai admin demo', google:'Log masuk dengan Google', signFail:'Log masuk gagal',
   notPublished:'Undian ini belum diterbitkan.', opensInBig:'Undian dibuka dalam', autoOpen:'{d} — halaman ini akan dibuka secara automatik.',
   thanks:'Terima kasih{n}!', recorded:'Undian anda telah direkodkan.', closedTitle:'Undian telah ditutup', closedByOrg:'Ditutup oleh penganjur.', closedOnD:'Ditutup pada {d}.',
-  step1:'Langkah 1 · Nama anda', fullName:'Nama penuh', namePh:'Masukkan nama penuh anda', optional:'(pilihan)',
+  step1:'Langkah 1 · Nama anda', fullName:'Nama penuh', namePh:'cth. Mohamad Ali bin Baba', optional:'(pilihan)',
   nameNote:'Nama anda disimpan bersama undian supaya penganjur boleh mengesahkannya. Setiap nama hanya boleh mengundi sekali.',
   next:'Seterusnya', enterName:'Sila masukkan nama anda', fillX:'Sila isi {x}', alreadyVoted:'Nama ini sudah mengundi',
   step2:'Langkah 2 · Pilih', votingAs:'Mengundi sebagai', maxChoices:'Maksimum {n} pilihan. Ketik pilihan yang dipilih untuk membuangnya.',
@@ -421,8 +421,10 @@ Object.assign(DICT.en, {
   showToVotersHelp:'Only votings switched on here are shown to voters. If only one is on, voters go straight into it.',
   savedHidden:'Saved — switch on "Show to voters" when you want it live.', csvType:'Type', csvOpened:'Opened', csvClosed:'Closed', csvWinner:'Winner', csvWinVotes:'Winner votes / points',
   dupDone:'Duplicated (hidden from voters)',
-  nameReal:'⚠️ Please use your <b>real full name</b> (e.g. Siti Aminah binti Ahmad). Votes with fake names or nicknames may be removed by the organiser.',
-  nameShort:'Name is too short.', nameDigits:'Names cannot contain numbers.', nameChars:'Please use letters only.', nameTwo:'Please enter your full name (at least 2 words).', nameFake:'Please enter your real name.',
+  nameReal:'⚠️ Please use your <b>real full name</b> (e.g. <b>Mohamad Ali bin Baba</b>), including <b>bin</b> or <b>binti</b>. Votes with fake names or nicknames may be removed by the organiser.',
+  nameRealAny:'⚠️ Please use your <b>real full name</b> (e.g. <b>Mohamad Ali bin Baba</b> or <b>Lim Kah Seng</b>). Votes with fake names or nicknames may be removed by the organiser.',
+  binRule:'Name must include "bin" or "binti"', binHelp:'Turn off if some voters have names without bin/binti (e.g. Lim Kah Seng).',
+  nameShort:'Name is too short.', nameDigits:'Names cannot contain numbers.', nameChars:'Please use letters only.', nameTwo:'Please enter your full name (at least 2 words).', nameFake:'Please enter your real name.', nameBin:'Your full name must include "bin" or "binti" (e.g. Mohamad Ali bin Baba).',
   confirmReal:'I confirm this is my real name', mustConfirm:'Please tick the box to confirm this is your real name.',
   anotherQ:'Vote for another person?', anotherBody:'This phone can be used for <b>{n}</b> more vote(s). The next person must enter <b>their own real name</b>.', anotherBodyU:'The next person must enter <b>their own real name</b>.',
   yes:'Yes', no:'No', nextVoter:'Next person: enter your real name',
@@ -441,8 +443,10 @@ Object.assign(DICT.ms, {
   showToVotersHelp:'Hanya undian yang dihidupkan di sini dipaparkan kepada pengundi. Jika hanya satu, pengundi terus masuk ke undian itu.',
   savedHidden:'Disimpan — hidupkan "Papar kepada pengundi" apabila mahu dipaparkan.', csvType:'Jenis', csvOpened:'Dibuka', csvClosed:'Ditutup', csvWinner:'Pemenang', csvWinVotes:'Undi / mata pemenang',
   dupDone:'Disalin (disembunyikan daripada pengundi)',
-  nameReal:'⚠️ Sila guna <b>nama penuh sebenar</b> anda (cth. Siti Aminah binti Ahmad). Undian dengan nama palsu atau nama gelaran boleh dibuang oleh penganjur.',
-  nameShort:'Nama terlalu pendek.', nameDigits:'Nama tidak boleh mengandungi nombor.', nameChars:'Sila guna huruf sahaja.', nameTwo:'Sila masukkan nama penuh (sekurang-kurangnya 2 perkataan).', nameFake:'Sila masukkan nama sebenar anda.',
+  nameReal:'⚠️ Sila guna <b>nama penuh sebenar</b> anda (cth. <b>Mohamad Ali bin Baba</b>), termasuk <b>bin</b> atau <b>binti</b>. Undian dengan nama palsu atau nama gelaran boleh dibuang oleh penganjur.',
+  nameRealAny:'⚠️ Sila guna <b>nama penuh sebenar</b> anda (cth. <b>Mohamad Ali bin Baba</b> atau <b>Lim Kah Seng</b>). Undian dengan nama palsu atau nama gelaran boleh dibuang oleh penganjur.',
+  binRule:'Nama mesti mengandungi "bin" atau "binti"', binHelp:'Matikan jika ada pengundi yang namanya tiada bin/binti (cth. Lim Kah Seng).',
+  nameShort:'Nama terlalu pendek.', nameDigits:'Nama tidak boleh mengandungi nombor.', nameChars:'Sila guna huruf sahaja.', nameTwo:'Sila masukkan nama penuh (sekurang-kurangnya 2 perkataan).', nameFake:'Sila masukkan nama sebenar anda.', nameBin:'Nama penuh mesti mengandungi "bin" atau "binti" (cth. Mohamad Ali bin Baba).',
   confirmReal:'Saya sahkan ini nama sebenar saya', mustConfirm:'Sila tandakan kotak untuk mengesahkan ini nama sebenar anda.',
   anotherQ:'Undi untuk orang lain?', anotherBody:'Telefon ini boleh digunakan untuk <b>{n}</b> undian lagi. Orang seterusnya mesti memasukkan <b>nama sebenar sendiri</b>.', anotherBodyU:'Orang seterusnya mesti memasukkan <b>nama sebenar sendiri</b>.',
   yes:'Ya', no:'Tidak', nextVoter:'Orang seterusnya: masukkan nama sebenar',
@@ -959,6 +963,7 @@ function startGame(box, replay){
 
 /* ---------------- VOTER HUB (home) ---------------- */
 const devLimit = p => (p.deviceLimit ?? 2);
+const needBin = p => p.requireBin !== false;
 const FAKE_WORDS = ['test','testing','tester','abc','abcd','asdf','qwerty','admin','anonymous','anon','nobody','unknown','none','null','user','guest','xxx','someone','name','nama','saya','tiada','entah','hello','hi','lol','haha','hehe','dummy','sample','contoh','no'];
 const STRONG_FAKE = ['test','testing','tester','anonymous','anon','nobody','unknown','guest','dummy','admin','asdf','qwerty','null','undefined','xxx'];
 function tidyName(n){
@@ -966,7 +971,7 @@ function tidyName(n){
     .replace(/(^|[\s\-'.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
     .replace(/\b(Bin|Binti|Bte|Bt|Bn|Dan|Van|De|Al)\b/g, x => x.toLowerCase());
 }
-function checkRealName(raw){
+function checkRealName(raw, needBin = false){
   const n = (raw || '').trim().replace(/\s+/g, ' ');
   if (n.length < 3) return 'nameShort';
   if (/\d/.test(n)) return 'nameDigits';
@@ -978,6 +983,7 @@ function checkRealName(raw){
   const clean = low.map(w => w.replace(/[.'@\-]/g, ''));
   if (clean.every(w => FAKE_WORDS.includes(w)) || clean.some(w => STRONG_FAKE.includes(w))) return 'nameFake';
   if (/(\p{L})\1{2,}/iu.test(n.replace(/\s/g, ''))) return 'nameFake';
+  if (needBin) { const parts = n.split(' '), bi = parts.findIndex(w => /^(bin|binti)$/i.test(w)); if (bi <= 0 || bi === parts.length - 1) return 'nameBin'; }
   return '';
 }
 function yesNo(title, body){ $('#toast').classList.remove('show'); return new Promise(res => { modal(`<div class="center"><img src="logo.png" alt="" style="width:90px"><h2 style="margin:8px 0">${title}</h2><p class="muted">${body}</p></div><div class="row" style="flex-wrap:nowrap;margin-top:14px"><button class="btn big" data-no style="flex:1;justify-content:center">✕ ${T('no')}</button><button class="btn primary big" data-yes style="flex:1;justify-content:center">✓ ${T('yes')}</button></div>`, m => { m.onclick = e => { if (e.target === m) { closeModal(); res(false); } }; $('[data-no]', m).onclick = () => { closeModal(); res(false); }; $('[data-yes]', m).onclick = () => { closeModal(); res(true); }; }); }); }
@@ -1086,7 +1092,7 @@ function mountVote(id, {embedded = false} = {}){
   }
   function renderName(m){
     m.innerHTML = `<div class="card welcome" style="max-width:520px;margin:0 auto 16px">${stepsBar(0)}<img src="logo.png" class="wlogo" alt=""><h2 class="center" style="margin-bottom:4px">${vs.another ? T('nextVoter') : T('welcomeT')}</h2>
-      <div class="realnote small">${T('nameReal')}</div>
+      <div class="realnote small">${needBin(poll) ? T('nameReal') : T('nameRealAny')}</div>
       <label for="vname">${T('fullName')} *</label><input id="vname" class="bigname" maxlength="80" autocomplete="${vs.another ? 'off' : 'name'}" autocapitalize="words" enterkeyhint="next" value="${esc(vs.name)}" placeholder="${T('namePh')}">
       <div class="small" id="vnameerr" style="color:var(--bad);font-weight:600;min-height:18px;margin-top:4px"></div>
       ${poll.extraLabel ? `<label for="vextra">${esc(poll.extraLabel)}${poll.extraRequired?' *':' '+T('optional')}</label><input id="vextra" maxlength="60" enterkeyhint="go" value="${esc(vs.extra)}">` : ''}
@@ -1094,7 +1100,7 @@ function mountVote(id, {embedded = false} = {}){
       <p class="small muted">${T('nameNote')}</p>
       <button class="btn primary big wide" id="vnext">${T('startVoting')} ▶</button></div>`;
     const go = () => {
-      const bad = checkRealName($('#vname').value);
+      const bad = checkRealName($('#vname').value, needBin(poll));
       if (bad) { buzz([30, 40, 30]); $('#vnameerr').textContent = T(bad); $('#vname').focus(); return toast(T(bad)); }
       vs.name = tidyName($('#vname').value); $('#vname').value = vs.name;
       vs.extra = ($('#vextra')?.value || '').trim();
@@ -1310,7 +1316,7 @@ function viewEdit(id){
   const isNew = id === 'new', now = Date.now();
   const opt = (v, cur, label) => `<option value="${v}" ${String(v)===String(cur)?'selected':''}>${label}</option>`;
   let p = null, voteCount = 0;
-  if (isNew) { p = {id: uid(), title:'', description:'', type:'item', style:'equal', maxVotes:3, minVotes:1, openAt: roundMin(now), closeAt: roundMin(now) + 24*3600e3, status:'auto', live:false, showResults:'after_vote', extraLabel:'', extraRequired:false, deviceLimit:2, candidates:[{id:uid(),name:'',desc:'',photo:''},{id:uid(),name:'',desc:'',photo:''}], createdAt: now}; render(); }
+  if (isNew) { p = {id: uid(), title:'', description:'', type:'item', style:'equal', maxVotes:3, minVotes:1, openAt: roundMin(now), closeAt: roundMin(now) + 24*3600e3, status:'auto', live:false, showResults:'after_vote', extraLabel:'', extraRequired:false, deviceLimit:2, requireBin:true, candidates:[{id:uid(),name:'',desc:'',photo:''},{id:uid(),name:'',desc:'',photo:''}], createdAt: now}; render(); }
   else {
     app.innerHTML = `<div class="loading">${T('loading')}</div>`;
     cleanup.push(DB.watchPoll(id, x => { if (p) return; if (!x) { app.innerHTML = `<div class="card">${T('notFound')}. <a href="#/admin">${T('back')}</a></div>`; return; } p = x; render(); }));
@@ -1321,7 +1327,7 @@ function viewEdit(id){
     p.title = $('#f-title').value.trim(); p.description = $('#f-desc').value.trim(); p.type = $('#f-type').value;
     p.style = $('#f-style').value; p.showResults = $('#f-show').value; p.maxVotes = +$('#f-max').value; p.minVotes = Math.min(+$('#f-min').value, p.maxVotes);
     p.openAt = new Date($('#f-open').value).getTime(); p.closeAt = new Date($('#f-close').value).getTime(); p.status = $('#f-status').value;
-    p.extraLabel = $('#f-extra').value.trim(); p.extraRequired = $('#f-extrareq').checked; p.deviceLimit = +$('#f-device').value; p.live = $('#f-live').checked;
+    p.extraLabel = $('#f-extra').value.trim(); p.extraRequired = $('#f-extrareq').checked; p.deviceLimit = +$('#f-device').value; p.live = $('#f-live').checked; p.requireBin = $('#f-bin').checked;
   }
   langHook = () => { if (p) { readForm(); render(); } };
   function render(){
@@ -1349,6 +1355,8 @@ function viewEdit(id){
       <p class="small muted" style="margin-top:0">${T('voterNote')}</p>
       <div class="two"><div><label>${T('extraField')}</label><input id="f-extra" maxlength="40" value="${esc(p.extraLabel)}" placeholder="${T('extraPh')}"></div>
       <div><label class="hide-sm">&nbsp;</label><label class="chk"><input type="checkbox" id="f-extrareq" ${p.extraRequired?'checked':''}> ${T('extraReq')}</label></div></div>
+      <label class="showrow" style="margin-top:14px"><span>🪪 ${T('binRule')}</span><input type="checkbox" id="f-bin" ${needBin(p)?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
+      <p class="small muted" style="margin:6px 0 0">${T('binHelp')}</p>
       <label>📱 ${T('deviceLimit')}</label><select id="f-device">${[1,2,3,5,10,0].map(n => opt(n, devLimit(p), n || T('unlimited'))).join('')}</select>
       <p class="small muted" style="margin:6px 0 0">${T('deviceHelp')}</p>
     </div>
